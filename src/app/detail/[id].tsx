@@ -1,8 +1,9 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { ApiError } from '@/apis/auth/ApiService';
 import type { ReviewItem, ReviewSort } from '@/apis/review';
 import AlbumHero from '@/components/detail/AlbumHero';
 import BottomCTA from '@/components/detail/BottomCTA';
@@ -97,12 +98,31 @@ export default function DetailScreen() {
   };
 
   if (!Number.isFinite(aladinItemId) || album.isError) {
+    // 잘못된 id는 다시 시도해도 같으므로 버튼을 띄우지 않는다.
+    const canRetry = Number.isFinite(aladinItemId);
+    const status = album.error instanceof ApiError ? album.error.status : undefined;
+
     return (
       <View className="flex-1 bg-[#F5F5F5]">
         <DetailHeader onBack={() => router.back()} />
-        <Text className="px-5 pt-20 text-center text-sm text-gray-500">
-          음반 상세 정보를 불러오지 못했습니다.
-        </Text>
+        <View className="items-center px-5 pt-20">
+          <Text className="text-center text-sm text-gray-500">
+            음반 상세 정보를 불러오지 못했습니다.
+          </Text>
+          {status !== undefined ? (
+            <Text className="mt-1 text-center text-xs text-gray-400">오류 코드 {status}</Text>
+          ) : null}
+          {canRetry ? (
+            <Pressable
+              onPress={() => void album.refetch()}
+              disabled={album.isFetching}
+              className={`mt-5 h-10 items-center justify-center rounded-2xl bg-black px-5 ${album.isFetching ? 'opacity-50' : ''}`}>
+              <Text className="text-sm font-semibold text-white">
+                {album.isFetching ? '불러오는 중…' : '다시 시도'}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
     );
   }
