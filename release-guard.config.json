@@ -1,0 +1,12 @@
+{
+  "android": {
+    "permissions": {
+      "required": [
+        {
+          "name": "INTERNET",
+          "reason": "모든 화면이 서버 API로 데이터를 불러온다. 없으면 로그인부터 전부 실패한다."
+        }
+      ]
+    }
+  }
+}
