@@ -2,6 +2,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
 import { oauthPending } from '@/lib/oauth-pending';
+import { unregisterPushDevice } from '@/lib/push';
 import { useAuthStore } from '@/stores/auth';
 
 import type { ApiResponse } from '../commontype';
@@ -98,6 +99,13 @@ export async function completeOAuthLogin(provider: OAuthProvider, code: string, 
 }
 
 export async function logout() {
+  try {
+    // 액세스 토큰이 남아 있을 때 푸시 기기부터 해제한다. 실패해도 로그아웃은 계속한다.
+    await unregisterPushDevice();
+  } catch (err) {
+    console.error('[push] 기기 해제 실패', err);
+  }
+
   try {
     // 로그아웃은 refresh_token 쿠키만 읽는다. 만료된 토큰으로 401 → 재발급 경로를 타지 않게 한다.
     await call('/api/v1/auth/logout', 'POST', undefined, { skipAuth: true });

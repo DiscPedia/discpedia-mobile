@@ -7,10 +7,17 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
+import { usePushNotifications } from '@/hooks/push';
 import { createQueryClient } from '@/lib/query-client';
 import { useAuthStore } from '@/stores/auth';
 
 SplashScreen.preventAutoHideAsync();
+
+/** 로그인했을 때만 렌더한다. Stack 아래에 두어 알림 탭으로 화면을 열 때 라우터가 준비돼 있게 한다. */
+function PushNotifications() {
+  usePushNotifications();
+  return null;
+}
 
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
@@ -61,6 +68,7 @@ export default function RootLayout() {
           <Stack.Screen name="oauth-callback" />
         </Stack.Protected>
       </Stack>
+      {isLoggedIn ? <PushNotifications /> : null}
     </QueryClientProvider>
   );
 }

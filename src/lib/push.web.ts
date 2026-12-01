@@ -1,0 +1,11 @@
+/** 웹: FCM 푸시를 쓰지 않는다. 네이티브(push.ts)와 같은 함수를 아무 일도 하지 않게 둔다. */
+export const unregisterPushDevice = async () => {};
+
+export const syncPushRegistration = async () => {};
+
+type PushListeners = {
+  onOpenAlbum: (albumId: number) => void;
+  onForegroundMessage: () => void;
+};
+
+export const subscribePush = (_listeners: PushListeners) => () => {};

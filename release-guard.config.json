@@ -5,6 +5,10 @@
         {
           "name": "INTERNET",
           "reason": "모든 화면이 서버 API로 데이터를 불러온다. 없으면 로그인부터 전부 실패한다."
+        },
+        {
+          "name": "POST_NOTIFICATIONS",
+          "reason": "Android 13+에서 FCM 푸시(신보·예약판매 알림)를 띄우려면 필요하다. 없으면 권한 요청 자체가 안 뜬다."
         }
       ]
     }

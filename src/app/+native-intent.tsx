@@ -1,3 +1,5 @@
+import { albumIdFromPath } from '@/lib/push-target';
+
 /**
  * 웹 콜백 페이지가 discpedia://login/oauth2/code/{provider}?code=... 로 앱을 다시 열 때의 경로 처리.
  *
@@ -7,6 +9,12 @@
  *   콜백 화면으로 보내 저장해 둔 state로 이어서 로그인을 마친다.
  */
 export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }) {
+  // 백엔드 딥링크(discpedia://albums/{id})는 앱의 음반 상세(/detail/{id})로 연다.
+  const albumId = albumIdFromPath(path);
+  if (albumId !== null) {
+    return `/detail/${albumId}`;
+  }
+
   if (!path.includes('login/oauth2/code')) {
     return path;
   }
