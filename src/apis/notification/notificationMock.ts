@@ -1,4 +1,4 @@
-import type { NotificationItem, NotificationSettings } from './notification';
+import type { NotificationItem } from './notification';
 
 const hoursAgo = (h: number) => new Date(Date.now() - h * 60 * 60 * 1000).toISOString();
 
@@ -65,15 +65,3 @@ export const mockNotifications: NotificationItem[] = [
     createdAt: hoursAgo(120),
   },
 ];
-
-/** 피그마 N2(알림 설정) 기준 기본값 */
-export const mockNotificationSettings: NotificationSettings = {
-  pushEnabled: true,
-  newRelease: true,
-  preorderStart: true,
-  targetPrice: true,
-  wishlistListing: true,
-  reviewLike: false,
-  weeklyAiRecommendation: true,
-  quietHours: true,
-};

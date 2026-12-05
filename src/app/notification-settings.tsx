@@ -1,11 +1,12 @@
 import { Alert, ScrollView, Text, View } from 'react-native';
 
-import type { NotificationSettings } from '@/apis/notification/notification';
+import type { NotificationToggleKey } from '@/apis/notification/notification';
 import BackHeader from '@/components/common/BackHeader';
 import SettingToggleRow from '@/components/notification/SettingToggleRow';
 import { useNotificationSettings, useUpdateNotificationSettings } from '@/hooks/notifications';
 
-type Row = { key: keyof NotificationSettings; title: string; description?: string };
+/** key가 null이면 백엔드에 아직 없는 설정이다. 피그마 구성을 지키되 '준비 중'으로 꺼 둔다. */
+type Row = { key: NotificationToggleKey | null; title: string; description?: string };
 
 /** 피그마 N2 섹션 구성 */
 const SECTIONS: { title: string; rows: Row[] }[] = [
@@ -13,12 +14,12 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
     title: '발매',
     rows: [
       {
-        key: 'newRelease',
+        key: 'artistNewReleaseEnabled',
         title: '관심 아티스트 신보',
         description: '관심 아티스트의 음반이 알라딘에 등록되면',
       },
       {
-        key: 'preorderStart',
+        key: 'preorderReminderEnabled',
         title: '예약판매 시작 알림',
         description: '시작 하루 전 · 당일 오전에 알려드려요',
       },
@@ -28,12 +29,12 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
     title: '시세 · 위시리스트',
     rows: [
       {
-        key: 'targetPrice',
+        key: 'priceAlertEnabled',
         title: '목표가 도달',
         description: '음반별로 설정한 가격 이하로 떨어지면',
       },
       {
-        key: 'wishlistListing',
+        key: null,
         title: '위시리스트 새 매물',
         description: '위시리스트 음반의 중고 매물이 올라오면',
       },
@@ -42,9 +43,9 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
   {
     title: '활동 · 추천',
     rows: [
-      { key: 'reviewLike', title: '리뷰 좋아요' },
+      { key: null, title: '리뷰 좋아요' },
       {
-        key: 'weeklyAiRecommendation',
+        key: null,
         title: '주간 AI 추천',
         description: '매주 월요일 오전 10시',
       },
@@ -54,7 +55,7 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
     title: '방해 금지',
     rows: [
       {
-        key: 'quietHours',
+        key: null,
         title: '야간 방해 금지',
         description: '22:00 ~ 08:00 알림을 모아서 아침에 보내요',
       },
@@ -67,7 +68,7 @@ export default function NotificationSettingsScreen() {
   const settings = useNotificationSettings();
   const update = useUpdateNotificationSettings();
 
-  const change = (key: keyof NotificationSettings, value: boolean) =>
+  const change = (key: NotificationToggleKey, value: boolean) =>
     update.mutate(
       { [key]: value },
       { onError: () => Alert.alert('실패', '알림 설정을 저장하지 못했습니다.') },
@@ -104,14 +105,24 @@ export default function NotificationSettingsScreen() {
             <Text className="mt-3 text-sm font-semibold text-gray-500">{section.title}</Text>
             <View className="overflow-hidden rounded-2xl bg-white">
               {section.rows.map((row, i) => (
-                <View key={row.key} className={i > 0 ? 'border-t border-gray-100' : ''}>
-                  <SettingToggleRow
-                    title={row.title}
-                    description={row.description}
-                    value={data[row.key]}
-                    disabled={!data.pushEnabled}
-                    onChange={(v) => change(row.key, v)}
-                  />
+                <View key={row.title} className={i > 0 ? 'border-t border-gray-100' : ''}>
+                  {row.key === null ? (
+                    <SettingToggleRow
+                      title={row.title}
+                      description={row.description ? `${row.description} · 준비 중` : '준비 중'}
+                      value={false}
+                      disabled
+                      onChange={() => {}}
+                    />
+                  ) : (
+                    <SettingToggleRow
+                      title={row.title}
+                      description={row.description}
+                      value={data[row.key]}
+                      disabled={!data.pushEnabled}
+                      onChange={(v) => change(row.key as NotificationToggleKey, v)}
+                    />
+                  )}
                 </View>
               ))}
             </View>

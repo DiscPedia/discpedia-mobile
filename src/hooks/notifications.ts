@@ -8,6 +8,7 @@ import {
   readNotification,
   updateNotificationSettings,
   type NotificationSettings,
+  type NotificationToggleKey,
   type NotificationType,
 } from '@/apis/notification/notification';
 
@@ -57,7 +58,7 @@ export const useUpdateNotificationSettings = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateNotificationSettings,
-    onMutate: async (patch: Partial<NotificationSettings>) => {
+    onMutate: async (patch: Partial<Record<NotificationToggleKey, boolean>>) => {
       await queryClient.cancelQueries({ queryKey: notificationKeys.settings });
       const prev = queryClient.getQueryData<NotificationSettings>(notificationKeys.settings);
       if (prev) queryClient.setQueryData(notificationKeys.settings, { ...prev, ...patch });

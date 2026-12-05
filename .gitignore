@@ -44,3 +44,7 @@ example
 
 # env — .env.example을 복사해서 사용
 .env
+
+# Firebase 설정 — 공개 저장소라 커밋하지 않는다. EAS 빌드는 파일 타입 환경 변수로 받는다 (app.config.js).
+google-services.json
+GoogleService-Info.plist

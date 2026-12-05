@@ -1,12 +1,13 @@
 import { call } from '../auth/ApiService';
 import { unwrapData, unwrapPage } from '../apiResponse';
 import type { PageResponse } from '../commontype';
-import { mockNotifications, mockNotificationSettings } from './notificationMock';
+import { mockNotifications } from './notificationMock';
 
 /**
  * 알림 API (초안)
- * 백엔드 알림 API가 아직 없어서 USE_MOCK=true면 목 데이터로 동작한다.
+ * 알림 목록·읽음 처리는 아직 USE_MOCK=true면 목 데이터로 동작한다.
  * 백엔드가 Swagger에 계약을 올리면 경로·필드만 맞추고 USE_MOCK을 false로 바꾼다.
+ * 알림 설정(notification-settings)은 백엔드 계약에 맞춰 실제 API를 쓴다.
  */
 const USE_MOCK = true;
 
@@ -25,16 +26,19 @@ export type NotificationItem = {
   createdAt: string;
 };
 
+/** GET/PATCH /api/v1/me/notification-settings (백엔드 실제 계약) */
 export type NotificationSettings = {
+  notificationsEnabled: boolean;
+  /** 기기에 FCM 푸시를 받을지. 기본 false, 알림 권한을 허용하면 true로 보낸다 (lib/push.ts) */
   pushEnabled: boolean;
-  newRelease: boolean;
-  preorderStart: boolean;
-  targetPrice: boolean;
-  wishlistListing: boolean;
-  reviewLike: boolean;
-  weeklyAiRecommendation: boolean;
-  quietHours: boolean;
+  artistNewReleaseEnabled: boolean;
+  preorderReminderEnabled: boolean;
+  priceAlertEnabled: boolean;
+  updatedAt: string | null;
 };
+
+/** PATCH로 바꿀 수 있는 토글 */
+export type NotificationToggleKey = Exclude<keyof NotificationSettings, 'updatedAt'>;
 
 export type GetNotificationsParams = {
   type?: NotificationType;
@@ -43,7 +47,6 @@ export type GetNotificationsParams = {
 };
 
 let mockStore = [...mockNotifications];
-let mockSettings = { ...mockNotificationSettings };
 
 /** GET /api/v1/notifications?type=&page=&size= */
 export const getNotifications = async (
@@ -101,21 +104,14 @@ export const readAllNotifications = async (): Promise<void> => {
 
 /** GET /api/v1/me/notification-settings */
 export const getNotificationSettings = async (): Promise<NotificationSettings> => {
-  if (USE_MOCK) return mockSettings;
-
   const res = await call('/api/v1/me/notification-settings', 'GET');
   return unwrapData<NotificationSettings>(res);
 };
 
 /** PATCH /api/v1/me/notification-settings — 바뀐 항목만 보낸다 */
 export const updateNotificationSettings = async (
-  patch: Partial<NotificationSettings>,
+  patch: Partial<Record<NotificationToggleKey, boolean>>,
 ): Promise<NotificationSettings> => {
-  if (USE_MOCK) {
-    mockSettings = { ...mockSettings, ...patch };
-    return mockSettings;
-  }
-
   const res = await call('/api/v1/me/notification-settings', 'PATCH', patch);
   return unwrapData<NotificationSettings>(res);
 };
