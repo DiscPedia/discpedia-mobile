@@ -1,0 +1,206 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { randomUUID } from 'expo-crypto';
+import { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  AI_MESSAGE_MAX_LENGTH,
+  createConversation,
+  getConversationMessages,
+  getConversations,
+  sendConversationMessage,
+  type AiConversationTurn,
+} from '@/apis/ai/chat';
+import { aiErrorMessage, isApiErrorCode } from '@/apis/ai/errors';
+import AiChatInput from '@/components/ai/AiChatInput';
+import AiChatMessages, { type AiChatMessage } from '@/components/ai/AiChatMessages';
+
+const welcomeMessage: AiChatMessage = {
+  id: 'welcome',
+  role: 'assistant',
+  content:
+    '안녕하세요! 찾고 있는 음반의 분위기, 예산, LP·CD 같은 조건을 알려주시면 취향에 맞게 추천해드릴게요.',
+};
+
+const suggestedPrompts = [
+  '비 오는 날 듣기 좋은 국내 인디 LP',
+  '5만원 이하 입문용 재즈 앨범',
+  '내 컬렉션과 겹치지 않는 음반',
+];
+
+/** 저장된 한 턴(질문+답변)을 화면 메시지 두 개로 바꾼다. */
+const turnToMessages = (turn: AiConversationTurn): AiChatMessage[] => [
+  { id: `${turn.clientMessageId}-q`, role: 'user', content: turn.text },
+  {
+    id: `${turn.clientMessageId}-a`,
+    role: 'assistant',
+    content: turn.response.reply,
+    recommendations: turn.response.items,
+    suggestedReplies: turn.response.suggestedReplies,
+  },
+];
+
+/**
+ * 대화방에 질문을 보낸다. 다른 기기 등에서 턴이 먼저 저장돼 409 AI_CONVERSATION_CHANGED가
+ * 나면 같은 clientMessageId로 한 번 더 보낸다 (서버가 최신 기록으로 문맥을 다시 만든다).
+ */
+const sendWithRetry = async (conversationId: string, clientMessageId: string, text: string) => {
+  try {
+    return await sendConversationMessage(conversationId, clientMessageId, text);
+  } catch (error) {
+    if (!isApiErrorCode(error, 'AI_CONVERSATION_CHANGED')) throw error;
+    return sendConversationMessage(conversationId, clientMessageId, text);
+  }
+};
+
+/** AI에게 물어보기 (웹 AiChatPage 대응). 최근 대화를 이어 보여주고, 홈에서 질문을 들고 오면 새 대화로 시작한다. */
+export default function AiChatScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ initialMessage?: string }>();
+  const initialMessage = params.initialMessage?.trim() ?? '';
+
+  const [messages, setMessages] = useState<AiChatMessage[]>([welcomeMessage]);
+  const [input, setInput] = useState('');
+  const [conversationId, setConversationId] = useState<string>();
+  const [isSending, setIsSending] = useState(false);
+  // 최근 대화를 불러오는 중. 홈에서 질문을 들고 왔으면 새 대화라 불러오지 않는다.
+  const [isLoadingHistory, setIsLoadingHistory] = useState(!initialMessage);
+  const initialized = useRef(false);
+
+  const sendMessage = async (rawMessage: string) => {
+    const content = rawMessage.trim().slice(0, AI_MESSAGE_MAX_LENGTH);
+    if (!content || isSending || isLoadingHistory) return;
+
+    const assistantId = randomUUID();
+    setMessages((current) => [
+      ...current,
+      { id: randomUUID(), role: 'user', content },
+      { id: assistantId, role: 'assistant', content: '' },
+    ]);
+    setInput('');
+    setIsSending(true);
+
+    try {
+      // 대화방은 첫 질문을 보낼 때 만든다 (빈 대화방이 쌓이지 않게).
+      let id = conversationId;
+      if (!id) {
+        id = (await createConversation()).conversationId;
+        setConversationId(id);
+      }
+
+      const turn = await sendWithRetry(id, randomUUID(), content);
+      setMessages((current) =>
+        current.map((message) =>
+          message.id === assistantId
+            ? {
+                ...message,
+                content: turn.response.reply,
+                recommendations: turn.response.items,
+                suggestedReplies: turn.response.suggestedReplies,
+              }
+            : message,
+        ),
+      );
+    } catch (error) {
+      setMessages((current) =>
+        current.map((message) =>
+          message.id === assistantId
+            ? { ...message, content: aiErrorMessage(error), isError: true }
+            : message,
+        ),
+      );
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  // 처음 들어왔을 때: 홈에서 가져온 질문이 있으면 새 대화로 보내고, 없으면 최근 대화를 이어 보여준다.
+  useEffect(() => {
+    if (initialized.current) return;
+    initialized.current = true;
+
+    if (initialMessage) {
+      void sendMessage(initialMessage);
+      return;
+    }
+
+    const loadLatestConversation = async () => {
+      try {
+        const latest = (await getConversations(0, 1)).items[0];
+        if (!latest) return;
+        // 질문 전송이 실패해 비어 있는 방이면 새로 만들지 않고 그 방을 이어 쓴다.
+        if (latest.lastTurnNumber === 0) {
+          setConversationId(latest.conversationId);
+          return;
+        }
+
+        // 최근 순번부터 오므로 뒤집어서 시간순으로 보여준다 (최근 50턴까지).
+        const turns = (await getConversationMessages(latest.conversationId)).items;
+        setConversationId(latest.conversationId);
+        setMessages([welcomeMessage, ...[...turns].reverse().flatMap(turnToMessages)]);
+      } catch (error) {
+        // 기록을 못 불러와도 새 대화는 할 수 있다.
+        console.error(error);
+      } finally {
+        setIsLoadingHistory(false);
+      }
+    };
+    void loadLatestConversation();
+  });
+
+  const busy = isSending || isLoadingHistory;
+
+  const startNewConversation = () => {
+    if (busy) return;
+    setConversationId(undefined);
+    setMessages([welcomeMessage]);
+    setInput('');
+  };
+
+  return (
+    // Android는 edge-to-edge라 창이 키보드에 맞춰 줄지 않는다 — 두 플랫폼 모두 padding (Expo 키보드 가이드).
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#F5F5F6' }}>
+      <View className="border-b border-black/5 bg-white" style={{ paddingTop: insets.top }}>
+        <View className="h-[68px] flex-row items-center justify-between px-4">
+          <Pressable
+            accessibilityLabel="뒤로 가기"
+            onPress={() => router.back()}
+            className="h-10 w-10 justify-center">
+            <Text className="text-[28px] font-light text-[#151923]">←</Text>
+          </Pressable>
+          <Text className="text-lg font-extrabold text-[#151923]">AI에게 물어보기</Text>
+          <Pressable onPress={startNewConversation} disabled={busy}>
+            <Text className={`text-sm font-semibold ${busy ? 'text-[#B6BAC1]' : 'text-[#F26D2B]'}`}>
+              새 대화
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {isLoadingHistory ? (
+        <Text className="flex-1 px-4 py-5 text-center text-sm text-[#9BA1AA]">
+          이전 대화를 불러오고 있어요…
+        </Text>
+      ) : (
+        <AiChatMessages
+          messages={messages}
+          suggestedPrompts={suggestedPrompts}
+          isSending={isSending}
+          onPromptSelect={(prompt) => void sendMessage(prompt)}
+          onAlbumPress={(albumId) =>
+            router.push({ pathname: '/detail/[id]', params: { id: String(albumId) } })
+          }
+        />
+      )}
+
+      <AiChatInput
+        value={input}
+        isSending={busy}
+        onChange={setInput}
+        onSend={() => void sendMessage(input)}
+      />
+    </KeyboardAvoidingView>
+  );
+}

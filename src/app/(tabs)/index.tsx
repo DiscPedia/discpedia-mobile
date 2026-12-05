@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import type { NewRelease, UsedAlbum } from '@/apis/aladin';
+import AiRecommendationCard from '@/components/home/AiRecommendationCard';
 import { Image } from '@/components/ui/image';
 import { useNewReleases, useUsedAlbums } from '@/hooks/albums';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
@@ -155,6 +156,13 @@ export default function HomeScreen() {
           <Text className="text-sm text-gray-500">예약판매 오늘 14:00 시작!</Text>
         </View>
       </View>
+
+      <AiRecommendationCard
+        onAlbumPress={openDetail}
+        onOpen={(initialMessage) =>
+          router.push({ pathname: '/ai-chat', params: initialMessage ? { initialMessage } : {} })
+        }
+      />
 
       <View className="gap-3">
         <SectionHeader actionLabel="전체보기" onAction={() => router.push('/new-releases')}>

@@ -62,6 +62,7 @@ export default function RootLayout() {
           <Stack.Screen name="portfolio" />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="notification-settings" />
+          <Stack.Screen name="ai-chat" />
         </Stack.Protected>
         <Stack.Protected guard={!isLoggedIn}>
           <Stack.Screen name="login" />
