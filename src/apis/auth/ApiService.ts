@@ -16,16 +16,31 @@ type CallOptions = {
  */
 const CREDENTIALS: RequestCredentials = 'include';
 
-/** 서버가 2xx가 아닌 응답을 줬을 때 던진다. 화면에서 상태 코드를 보여줄 수 있게 status를 담는다. */
+/**
+ * 서버가 2xx가 아닌 응답을 줬을 때 던진다. 화면에서 분기할 수 있게
+ * 상태 코드와 서버 오류 코드(`data.errorCode`)를 담는다 (웹과 같다).
+ */
 export class ApiError extends Error {
   readonly status: number;
+  readonly errorCode?: string;
 
-  constructor(status: number, statusText: string) {
+  constructor(status: number, statusText: string, errorCode?: string) {
     super(statusText || `HTTP ${status}`);
     this.name = 'ApiError';
     this.status = status;
+    this.errorCode = errorCode;
   }
 }
+
+const readErrorCode = async (response: Response) => {
+  try {
+    const body = await response.json();
+    const code = body?.data?.errorCode;
+    return typeof code === 'string' ? code : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 // 여러 요청이 동시에 401을 받아도 재발급은 한 번만 한다.
 let refreshing: Promise<string | null> | null = null;
@@ -99,7 +114,7 @@ export async function call(api: string, method: string, request?: unknown, optio
     }
 
     if (!response.ok) {
-      throw new ApiError(response.status, response.statusText);
+      throw new ApiError(response.status, response.statusText, await readErrorCode(response));
     }
 
     if (response.status === 204) return null;
