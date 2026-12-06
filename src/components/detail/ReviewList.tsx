@@ -27,18 +27,31 @@ const ReviewList = ({
   onEdit,
   onDelete,
 }: Props) => {
+  const sortPillClassName = (active: boolean) =>
+    `rounded-full px-3 py-1 ${active ? 'bg-white shadow-sm' : ''}`;
   const sortTextClassName = (active: boolean) =>
-    active ? 'text-sm font-semibold text-gray-900' : 'text-xs text-gray-400';
+    `text-xs ${active ? 'font-semibold text-gray-900' : 'text-gray-500'}`;
 
   return (
     <View className="bg-white px-5 pb-24">
-      <View className="mb-3 flex-row items-center justify-between">
-        <Pressable onPress={() => onSortChange?.('LATEST')}>
-          <Text className={sortTextClassName(sort === 'LATEST')}>최신순</Text>
-        </Pressable>
-        <Pressable onPress={() => onSortChange?.('RATING_DESC')}>
-          <Text className={sortTextClassName(sort === 'RATING_DESC')}>별점순</Text>
-        </Pressable>
+      {/* 정렬은 오른쪽에 모아 둔다 */}
+      <View className="mb-3 flex-row justify-end">
+        <View className="flex-row items-center gap-1 rounded-full bg-gray-100 p-1">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: sort === 'LATEST' }}
+            onPress={() => onSortChange?.('LATEST')}
+            className={sortPillClassName(sort === 'LATEST')}>
+            <Text className={sortTextClassName(sort === 'LATEST')}>최신순</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: sort === 'RATING_DESC' }}
+            onPress={() => onSortChange?.('RATING_DESC')}
+            className={sortPillClassName(sort === 'RATING_DESC')}>
+            <Text className={sortTextClassName(sort === 'RATING_DESC')}>별점순</Text>
+          </Pressable>
+        </View>
       </View>
 
       {isPending ? (
