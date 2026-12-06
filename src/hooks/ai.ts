@@ -1,4 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { getConversationMessages, getConversations } from '@/apis/ai/chat';
 
 import { isApiErrorCode } from '@/apis/ai/errors';
 import {
@@ -70,3 +72,29 @@ export const useDismissRecommendation = (limit: number) => {
     onSettled: () => queryClient.invalidateQueries({ queryKey: aiKeys.all }),
   });
 };
+
+export const aiChatKeys = {
+  conversations: ['ai', 'conversations'] as const,
+  preview: (conversationId: string) => ['ai', 'conversations', conversationId, 'preview'] as const,
+};
+
+/** 내 AI 대화방 목록 (최근 갱신순, 20개씩). 질문을 한 번도 못 보낸 빈 방은 화면에서 거른다. */
+export const useAiConversations = () =>
+  useInfiniteQuery({
+    queryKey: aiChatKeys.conversations,
+    queryFn: ({ pageParam }) => getConversations(pageParam, 20),
+    initialPageParam: 0,
+    getNextPageParam: (last) => (last.hasNext ? last.page + 1 : undefined),
+  });
+
+/**
+ * 목록에 보여줄 대화방의 마지막 질문. 대화방 응답에 제목이 없어서 최근 한 턴만 따로 읽는다.
+ * (백엔드가 목록 응답에 미리보기 문구를 내려주면 이 호출은 없앨 수 있다)
+ */
+export const useConversationPreview = (conversationId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: aiChatKeys.preview(conversationId),
+    queryFn: async () => (await getConversationMessages(conversationId, 0, 1)).items[0] ?? null,
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });

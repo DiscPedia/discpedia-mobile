@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +16,7 @@ import {
 import { aiErrorMessage, isApiErrorCode } from '@/apis/ai/errors';
 import AiChatInput from '@/components/ai/AiChatInput';
 import AiChatMessages, { type AiChatMessage } from '@/components/ai/AiChatMessages';
+import { aiChatKeys } from '@/hooks/ai';
 import { useGoBack } from '@/lib/navigation';
 
 const welcomeMessage: AiChatMessage = {
@@ -55,20 +57,32 @@ const sendWithRetry = async (conversationId: string, clientMessageId: string, te
   }
 };
 
-/** AI에게 물어보기 (웹 AiChatPage 대응). 최근 대화를 이어 보여주고, 홈에서 질문을 들고 오면 새 대화로 시작한다. */
+/**
+ * AI에게 물어보기 (웹 AiChatPage 대응).
+ * - 대화 목록에서 고른 대화방(conversationId)이 있으면 그 대화를 보여준다.
+ * - 홈에서 질문을 들고 오거나 목록에서 새 대화(new)를 누르면 새 대화로 시작한다.
+ * - 그 밖에는 최근 대화를 이어 보여준다.
+ */
 export default function AiChatScreen() {
   const router = useRouter();
   const goBack = useGoBack();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ initialMessage?: string }>();
+  const queryClient = useQueryClient();
+  const params = useLocalSearchParams<{
+    initialMessage?: string;
+    conversationId?: string;
+    new?: string;
+  }>();
   const initialMessage = params.initialMessage?.trim() ?? '';
+  const selectedConversationId = params.conversationId;
+  const startsNew = Boolean(initialMessage) || params.new === '1';
 
   const [messages, setMessages] = useState<AiChatMessage[]>([welcomeMessage]);
   const [input, setInput] = useState('');
   const [conversationId, setConversationId] = useState<string>();
   const [isSending, setIsSending] = useState(false);
-  // 최근 대화를 불러오는 중. 홈에서 질문을 들고 왔으면 새 대화라 불러오지 않는다.
-  const [isLoadingHistory, setIsLoadingHistory] = useState(!initialMessage);
+  // 대화 기록을 불러오는 중. 새 대화로 시작하면 불러오지 않는다.
+  const [isLoadingHistory, setIsLoadingHistory] = useState(!startsNew);
   const initialized = useRef(false);
 
   const sendMessage = async (rawMessage: string) => {
@@ -93,6 +107,8 @@ export default function AiChatScreen() {
       }
 
       const turn = await sendWithRetry(id, randomUUID(), content);
+      // 대화 목록의 순서·질문 수·미리보기가 바뀌었으니 다시 읽게 한다.
+      void queryClient.invalidateQueries({ queryKey: aiChatKeys.conversations });
       setMessages((current) =>
         current.map((message) =>
           message.id === assistantId
@@ -118,7 +134,7 @@ export default function AiChatScreen() {
     }
   };
 
-  // 처음 들어왔을 때: 홈에서 가져온 질문이 있으면 새 대화로 보내고, 없으면 최근 대화를 이어 보여준다.
+  // 처음 들어왔을 때 어떤 대화를 보여줄지 정한다.
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
@@ -127,20 +143,27 @@ export default function AiChatScreen() {
       void sendMessage(initialMessage);
       return;
     }
+    if (startsNew) return;
 
-    const loadLatestConversation = async () => {
+    const loadConversation = async () => {
       try {
-        const latest = (await getConversations(0, 1)).items[0];
-        if (!latest) return;
+        let target: { conversationId: string; lastTurnNumber: number } | undefined;
+        if (selectedConversationId) {
+          // 목록에서 고른 대화방. 목록에는 질문이 있는 방만 나온다.
+          target = { conversationId: selectedConversationId, lastTurnNumber: 1 };
+        } else {
+          target = (await getConversations(0, 1)).items[0];
+        }
+        if (!target) return;
         // 질문 전송이 실패해 비어 있는 방이면 새로 만들지 않고 그 방을 이어 쓴다.
-        if (latest.lastTurnNumber === 0) {
-          setConversationId(latest.conversationId);
+        if (target.lastTurnNumber === 0) {
+          setConversationId(target.conversationId);
           return;
         }
 
         // 최근 순번부터 오므로 뒤집어서 시간순으로 보여준다 (최근 50턴까지).
-        const turns = (await getConversationMessages(latest.conversationId)).items;
-        setConversationId(latest.conversationId);
+        const turns = (await getConversationMessages(target.conversationId)).items;
+        setConversationId(target.conversationId);
         setMessages([welcomeMessage, ...[...turns].reverse().flatMap(turnToMessages)]);
       } catch (error) {
         // 기록을 못 불러와도 새 대화는 할 수 있다.
@@ -149,7 +172,7 @@ export default function AiChatScreen() {
         setIsLoadingHistory(false);
       }
     };
-    void loadLatestConversation();
+    void loadConversation();
   });
 
   const busy = isSending || isLoadingHistory;
@@ -173,11 +196,23 @@ export default function AiChatScreen() {
             <Text className="text-[28px] font-light text-[#151923]">←</Text>
           </Pressable>
           <Text className="text-lg font-extrabold text-[#151923]">AI에게 물어보기</Text>
-          <Pressable onPress={startNewConversation} disabled={busy}>
-            <Text className={`text-sm font-semibold ${busy ? 'text-[#B6BAC1]' : 'text-[#F26D2B]'}`}>
-              새 대화
-            </Text>
-          </Pressable>
+          <View className="flex-row items-center gap-3">
+            <Pressable
+              accessibilityLabel="대화 목록"
+              onPress={() => router.push('/ai-chats')}
+              disabled={busy}>
+              <Text
+                className={`text-sm font-semibold ${busy ? 'text-[#B6BAC1]' : 'text-[#5B6270]'}`}>
+                목록
+              </Text>
+            </Pressable>
+            <Pressable onPress={startNewConversation} disabled={busy}>
+              <Text
+                className={`text-sm font-semibold ${busy ? 'text-[#B6BAC1]' : 'text-[#F26D2B]'}`}>
+                새 대화
+              </Text>
+            </Pressable>
+          </View>
         </View>
       </View>
 
