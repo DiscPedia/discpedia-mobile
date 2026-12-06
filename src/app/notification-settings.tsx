@@ -44,7 +44,11 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
   {
     title: '활동 · 추천',
     rows: [
-      { key: null, title: '리뷰 좋아요' },
+      {
+        key: 'reviewLikeEnabled',
+        title: '리뷰 좋아요',
+        description: '내 리뷰에 다른 사람이 좋아요를 누르면',
+      },
       {
         key: null,
         title: '주간 AI 추천',
