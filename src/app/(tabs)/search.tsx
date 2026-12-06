@@ -15,9 +15,10 @@ type AlbumLike = {
   coverImageUrl?: string;
 };
 
-const toRecordItem = (item: AlbumLike): RecordItem => ({
+/** 검색 결과는 신보가 아닐 수 있어 NEW 배지는 새로 나온 음반 목록에만 붙인다 */
+const toRecordItem = (item: AlbumLike, label?: string): RecordItem => ({
   id: item.aladinItemId,
-  label: 'NEW',
+  label,
   format: item.mediaType,
   title: item.title,
   subtitle: item.artistName,
@@ -39,7 +40,7 @@ export default function SearchScreen() {
   return (
     <View className="flex-1 bg-[#F5F5F5]">
       <RecordGrid
-        items={items.map(toRecordItem)}
+        items={items.map((item) => toRecordItem(item, isSearching ? undefined : 'NEW'))}
         isPending={source.isPending}
         isError={source.isError}
         errorText={
