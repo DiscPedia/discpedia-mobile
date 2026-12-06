@@ -4,7 +4,7 @@ import type { NotificationItem } from '@/apis/notification/notification';
 import { Image } from '@/components/ui/image';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
 
-import { formatTimeAgo, NOTIFICATION_META } from './notificationMeta';
+import { formatTimeAgo, getNotificationMeta } from './notificationMeta';
 
 type Props = {
   item: NotificationItem;
@@ -13,7 +13,7 @@ type Props = {
 
 /** 알림 한 건. 안 읽은 알림은 주황 테두리 + 점으로 구분한다. */
 const NotificationCard = ({ item, onPress }: Props) => {
-  const meta = NOTIFICATION_META[item.type];
+  const meta = getNotificationMeta(item.type);
 
   return (
     <Pressable
@@ -22,9 +22,9 @@ const NotificationCard = ({ item, onPress }: Props) => {
       className={`flex-row gap-3 rounded-2xl border bg-white p-4 ${
         item.read ? 'border-transparent' : 'border-orange-200'
       }`}>
-      {item.coverImageUrl ? (
+      {item.imageUrl ? (
         <Image
-          source={{ uri: getHighQualityCoverUrl(item.coverImageUrl) }}
+          source={{ uri: getHighQualityCoverUrl(item.imageUrl) }}
           contentFit="cover"
           className="h-12 w-12 rounded-lg bg-gray-100"
         />

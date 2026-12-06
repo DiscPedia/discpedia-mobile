@@ -22,27 +22,27 @@ const Header = () => {
             <Text className="text-[#111111]">Pedia</Text>
           </Text>
         </Pressable>
-        <View className="flex-row items-center gap-2">
+        <View className="flex-row items-center gap-1">
           <Pressable
             accessibilityLabel="AI에게 물어보기"
             onPress={() => router.push('/ai-chat')}
-            className="h-8 items-center justify-center rounded-lg bg-black px-2.5">
-            <Text className="text-xs font-bold text-[#FFDC39]">AI</Text>
+            className="h-10 items-center justify-center rounded-full bg-black px-3.5">
+            <Text className="text-sm font-extrabold text-[#FFDC39]">AI</Text>
           </Pressable>
           <Pressable
             accessibilityLabel="알림"
             onPress={() => router.navigate('/notifications')}
-            className="h-9 w-9 items-center justify-center rounded-full">
-            <AlarmIcon width={24} height={24} />
+            className="h-11 w-11 items-center justify-center rounded-full">
+            <AlarmIcon width={40} height={40} />
             {hasUnread && (
-              <View className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#ED732E]" />
+              <View className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ED732E]" />
             )}
           </Pressable>
           <Pressable
             accessibilityLabel="설정"
             onPress={() => router.navigate('/my-page')}
-            className="h-9 w-9 items-center justify-center rounded-full">
-            <SettingIcon width={24} height={24} />
+            className="h-11 w-11 items-center justify-center rounded-full">
+            <SettingIcon width={40} height={40} />
           </Pressable>
         </View>
       </View>

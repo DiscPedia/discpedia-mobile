@@ -3,7 +3,11 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { NotificationItem, NotificationType } from '@/apis/notification/notification';
+import {
+  albumIdFromNotification,
+  type NotificationItem,
+  type NotificationType,
+} from '@/apis/notification/notification';
 import SettingIcon from '@/assets/icons/setting.svg';
 import NotificationCard from '@/components/notification/NotificationCard';
 import { getSectionTitle, NOTIFICATION_FILTERS } from '@/components/notification/notificationMeta';
@@ -34,8 +38,9 @@ export default function NotificationsScreen() {
 
   const handlePress = (item: NotificationItem) => {
     if (!item.read) readOne.mutate(item.notificationId);
-    if (item.aladinItemId) {
-      router.push({ pathname: '/detail/[id]', params: { id: String(item.aladinItemId) } });
+    const albumId = albumIdFromNotification(item);
+    if (albumId !== null) {
+      router.push({ pathname: '/detail/[id]', params: { id: String(albumId) } });
     }
   };
 

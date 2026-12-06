@@ -1,29 +1,37 @@
 import { call } from '../auth/ApiService';
 import { unwrapData, unwrapPage } from '../apiResponse';
 import type { PageResponse } from '../commontype';
-import { mockNotifications } from './notificationMock';
 
-/**
- * 알림 API (초안)
- * 알림 목록·읽음 처리는 아직 USE_MOCK=true면 목 데이터로 동작한다.
- * 백엔드가 Swagger에 계약을 올리면 경로·필드만 맞추고 USE_MOCK을 false로 바꾼다.
- * 알림 설정(notification-settings)은 백엔드 계약에 맞춰 실제 API를 쓴다.
- */
-const USE_MOCK = true;
+/** 알림 API (백엔드 V1NotificationController 계약, 웹 src/apis/notification과 같은 형태) */
 
-export type NotificationType = 'RELEASE' | 'PRICE' | 'WISHLIST' | 'AI' | 'ACTIVITY';
+/** 백엔드 P2ApiEnums.NotificationType */
+export type NotificationType =
+  'ARTIST_NEW_RELEASE' | 'PREORDER_REMINDER' | 'PRICE_TARGET_REACHED' | 'PRICE_CHANGE';
+
+export type NotificationReadFilter = 'ALL' | 'UNREAD' | 'READ';
+
+/** 알림을 눌렀을 때의 이동 대상. 앨범 알림이면 type=ALBUM_DETAIL, targetId=알라딘 itemId */
+export type NotificationAction = {
+  type: string;
+  targetId: string | null;
+  deepLink: string | null;
+};
 
 export type NotificationItem = {
   notificationId: number;
   type: NotificationType;
   title: string;
   body: string;
-  /** 앨범 관련 알림이면 커버, 아니면 null */
-  coverImageUrl: string | null;
-  /** 탭했을 때 이동할 알라딘 itemId (없으면 이동하지 않음) */
-  aladinItemId: number | null;
+  imageUrl: string | null;
+  action: NotificationAction | null;
   read: boolean;
+  readAt: string | null;
   createdAt: string;
+};
+
+export type NotificationPage = PageResponse<NotificationItem> & {
+  /** 목록 필터와 관계없는 전체 읽지 않은 알림 수 */
+  unreadCount: number;
 };
 
 /** GET/PATCH /api/v1/me/notification-settings (백엔드 실제 계약) */
@@ -42,64 +50,41 @@ export type NotificationToggleKey = Exclude<keyof NotificationSettings, 'updated
 
 export type GetNotificationsParams = {
   type?: NotificationType;
+  read?: NotificationReadFilter;
   page?: number;
   size?: number;
 };
 
-let mockStore = [...mockNotifications];
-
-/** GET /api/v1/notifications?type=&page=&size= */
+/** GET /api/v1/notifications?type=&read=&page=&size= */
 export const getNotifications = async (
   params: GetNotificationsParams = {},
-): Promise<PageResponse<NotificationItem>> => {
-  const { type, page = 0, size = 20 } = params;
-
-  if (USE_MOCK) {
-    const items = type ? mockStore.filter((n) => n.type === type) : mockStore;
-    return {
-      items,
-      page,
-      size,
-      totalItems: items.length,
-      totalPages: 1,
-      hasNext: false,
-    };
-  }
-
-  const query = new URLSearchParams({ page: String(page), size: String(size) });
+): Promise<NotificationPage> => {
+  const { type, read = 'ALL', page = 0, size = 20 } = params;
+  const query = new URLSearchParams({ read, page: String(page), size: String(size) });
   if (type) query.set('type', type);
+
   const res = await call(`/api/v1/notifications?${query.toString()}`, 'GET');
-  return unwrapPage<NotificationItem>(res);
+  const unreadCount = unwrapData<{ unreadCount?: number }>(res).unreadCount;
+  return {
+    ...unwrapPage<NotificationItem>(res),
+    unreadCount: typeof unreadCount === 'number' ? unreadCount : 0,
+  };
 };
 
 /** GET /api/v1/notifications/unread-count */
 export const getUnreadCount = async (): Promise<number> => {
-  if (USE_MOCK) return mockStore.filter((n) => !n.read).length;
-
   const res = await call('/api/v1/notifications/unread-count', 'GET');
-  return unwrapData<{ count: number }>(res).count;
+  return unwrapData<{ unreadCount: number }>(res).unreadCount;
 };
 
-/** PATCH /api/v1/notifications/{notificationId}/read */
+/** PUT /api/v1/notifications/{notificationId}/read */
 export const readNotification = async (notificationId: number): Promise<void> => {
-  if (USE_MOCK) {
-    mockStore = mockStore.map((n) =>
-      n.notificationId === notificationId ? { ...n, read: true } : n,
-    );
-    return;
-  }
-
-  await call(`/api/v1/notifications/${notificationId}/read`, 'PATCH');
+  await call(`/api/v1/notifications/${notificationId}/read`, 'PUT');
 };
 
-/** PATCH /api/v1/notifications/read-all */
+/** PUT /api/v1/notifications/read-all */
 export const readAllNotifications = async (): Promise<void> => {
-  if (USE_MOCK) {
-    mockStore = mockStore.map((n) => ({ ...n, read: true }));
-    return;
-  }
-
-  await call('/api/v1/notifications/read-all', 'PATCH');
+  await call('/api/v1/notifications/read-all', 'PUT');
 };
 
 /** GET /api/v1/me/notification-settings */
@@ -114,4 +99,12 @@ export const updateNotificationSettings = async (
 ): Promise<NotificationSettings> => {
   const res = await call('/api/v1/me/notification-settings', 'PATCH', patch);
   return unwrapData<NotificationSettings>(res);
+};
+
+/** 알림을 눌렀을 때 열 앨범(알라딘 itemId). 앨범 알림이 아니면 null */
+export const albumIdFromNotification = (item: NotificationItem): number | null => {
+  const targetId = item.action?.targetId;
+  if (item.action?.type !== 'ALBUM_DETAIL' || !targetId || !/^\d+$/.test(targetId)) return null;
+  const id = Number(targetId);
+  return Number.isSafeInteger(id) ? id : null;
 };
