@@ -45,6 +45,8 @@ const useCollectionInvalidation = () => {
   return () => {
     void queryClient.invalidateQueries({ queryKey: collectionKeys.all });
     void queryClient.invalidateQueries({ queryKey: ['mypage', 'stats'] });
+    // 보유 음반이 바뀌면 포트폴리오 가치·장르 분포도 바뀐다
+    void queryClient.invalidateQueries({ queryKey: ['portfolio'] });
   };
 };
 
