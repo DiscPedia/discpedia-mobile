@@ -2,6 +2,7 @@ import { Alert, ScrollView, Text, View } from 'react-native';
 
 import type { NotificationToggleKey } from '@/apis/notification/notification';
 import BackHeader from '@/components/common/BackHeader';
+import PushTokenDebug, { showPushTokenDebug } from '@/components/notification/PushTokenDebug';
 import SettingToggleRow from '@/components/notification/SettingToggleRow';
 import { useNotificationSettings, useUpdateNotificationSettings } from '@/hooks/notifications';
 
@@ -81,6 +82,12 @@ export default function NotificationSettingsScreen() {
         <Text className="px-4 pt-3 text-sm text-gray-500">
           {settings.isError ? '알림 설정을 불러오지 못했습니다.' : '불러오는 중...'}
         </Text>
+        {/* 설정을 못 불러와도 푸시 테스트는 할 수 있게 둔다 */}
+        {showPushTokenDebug ? (
+          <View className="px-4">
+            <PushTokenDebug />
+          </View>
+        ) : null}
       </View>
     );
   }
@@ -128,6 +135,8 @@ export default function NotificationSettingsScreen() {
             </View>
           </View>
         ))}
+
+        {showPushTokenDebug ? <PushTokenDebug /> : null}
       </ScrollView>
     </View>
   );

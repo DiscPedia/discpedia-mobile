@@ -3,6 +3,8 @@ export const unregisterPushDevice = async () => {};
 
 export const syncPushRegistration = async () => {};
 
+export const getPushToken = async (): Promise<string | null> => null;
+
 type PushListeners = {
   onOpenAlbum: (albumId: number) => void;
   onForegroundMessage: () => void;

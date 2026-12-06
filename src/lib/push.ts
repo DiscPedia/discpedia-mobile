@@ -124,6 +124,15 @@ export const syncPushRegistration = () => {
   return syncing;
 };
 
+/**
+ * 이 기기의 FCM 토큰 (테스트용 확인 화면에서 쓴다). 알림 권한이 없으면 null.
+ * Firebase 콘솔의 '테스트 메시지 전송'에 넣으면 이 기기로만 보낼 수 있다.
+ */
+export const getPushToken = async (): Promise<string | null> => {
+  if (!(await checkPermission())) return null;
+  return getToken(messaging());
+};
+
 type PushListeners = {
   /** 알림을 탭해서 앱이 열렸을 때. 열 음반이 없으면 부르지 않는다. */
   onOpenAlbum: (albumId: number) => void;

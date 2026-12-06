@@ -1,54 +1,62 @@
 import type { NotificationType } from '@/apis/notification/notification';
 
-/** 알림 종류별 배지 문구와 색 (피그마 N1 기준) */
-export const NOTIFICATION_META: Record<
-  NotificationType,
-  { label: string; badge: string; badgeText: string; iconBg: string; icon: string }
-> = {
-  RELEASE: {
-    label: '발매',
+type NotificationMeta = {
+  label: string;
+  badge: string;
+  badgeText: string;
+  iconBg: string;
+  icon: string;
+};
+
+/** 알림 종류별 배지 문구와 색 (웹 notificationMeta와 같은 구성) */
+const NOTIFICATION_META: Record<NotificationType, NotificationMeta> = {
+  ARTIST_NEW_RELEASE: {
+    label: '신보',
     badge: 'bg-blue-50',
     badgeText: 'text-blue-600',
     iconBg: 'bg-blue-50',
     icon: '♪',
   },
-  PRICE: {
-    label: '시세',
+  PREORDER_REMINDER: {
+    label: '예약판매',
+    badge: 'bg-violet-50',
+    badgeText: 'text-violet-600',
+    iconBg: 'bg-violet-50',
+    icon: 'D',
+  },
+  PRICE_TARGET_REACHED: {
+    label: '목표가',
     badge: 'bg-green-50',
     badgeText: 'text-green-700',
     iconBg: 'bg-green-50',
     icon: '₩',
   },
-  WISHLIST: {
-    label: '위시',
+  PRICE_CHANGE: {
+    label: '시세',
     badge: 'bg-amber-50',
     badgeText: 'text-amber-700',
     iconBg: 'bg-amber-50',
-    icon: '★',
-  },
-  AI: {
-    label: 'AI 추천',
-    badge: 'bg-violet-50',
-    badgeText: 'text-violet-600',
-    iconBg: 'bg-violet-50',
-    icon: 'AI',
-  },
-  ACTIVITY: {
-    label: '활동',
-    badge: 'bg-red-50',
-    badgeText: 'text-red-500',
-    iconBg: 'bg-red-50',
-    icon: '♥',
+    icon: '↕',
   },
 };
 
-/** 필터 칩: 전체 + 피그마의 4개 탭 */
+/** 백엔드에 새 종류가 생겨도 화면이 깨지지 않게 기본값을 쓴다 */
+export const getNotificationMeta = (type: string): NotificationMeta =>
+  NOTIFICATION_META[type as NotificationType] ?? {
+    label: '알림',
+    badge: 'bg-gray-100',
+    badgeText: 'text-gray-600',
+    iconBg: 'bg-gray-100',
+    icon: '•',
+  };
+
+/** 필터 칩: 전체 + 알림 종류 */
 export const NOTIFICATION_FILTERS: { label: string; type?: NotificationType }[] = [
   { label: '전체' },
-  { label: '발매', type: 'RELEASE' },
-  { label: '시세', type: 'PRICE' },
-  { label: '위시', type: 'WISHLIST' },
-  { label: '활동', type: 'ACTIVITY' },
+  { label: '신보', type: 'ARTIST_NEW_RELEASE' },
+  { label: '예약판매', type: 'PREORDER_REMINDER' },
+  { label: '목표가', type: 'PRICE_TARGET_REACHED' },
+  { label: '시세', type: 'PRICE_CHANGE' },
 ];
 
 /** "10분 전", "3시간 전", "4일 전" */
