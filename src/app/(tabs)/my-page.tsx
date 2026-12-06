@@ -15,6 +15,7 @@ const MENU_ITEMS = [
   { title: '내 리뷰 모아보기', pathname: '/my-review' },
   { title: '관심 아티스트 관리', pathname: '/recommand' },
   { title: '포트폴리오 변동 내역', pathname: '/portfolio' },
+  { title: '알림 설정', pathname: '/notification-settings' },
 ] as const;
 
 export default function MyPageScreen() {

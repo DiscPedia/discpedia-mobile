@@ -8,7 +8,6 @@ import {
   type NotificationItem,
   type NotificationType,
 } from '@/apis/notification/notification';
-import SettingIcon from '@/assets/icons/setting.svg';
 import NotificationCard from '@/components/notification/NotificationCard';
 import { getSectionTitle, NOTIFICATION_FILTERS } from '@/components/notification/notificationMeta';
 import {
@@ -63,12 +62,6 @@ export default function NotificationsScreen() {
           <Text className="flex-1 text-2xl font-bold text-gray-900">알림</Text>
           <Pressable accessibilityLabel="모두 읽음" onPress={() => readAll.mutate()}>
             <Text className="text-sm text-gray-500">모두 읽음</Text>
-          </Pressable>
-          <Pressable
-            accessibilityLabel="알림 설정"
-            onPress={() => router.push('/notification-settings')}
-            className="h-9 w-9 items-center justify-center">
-            <SettingIcon width={22} height={22} />
           </Pressable>
         </View>
         <ScrollView
