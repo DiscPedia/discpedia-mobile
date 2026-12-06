@@ -15,6 +15,7 @@ import { Image } from '@/components/ui/image';
 import { useCollectionItemDetail, useDeleteCollection } from '@/hooks/collection';
 import { confirm } from '@/lib/confirm';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
+import { useGoBack } from '@/lib/navigation';
 
 const formatWon = (value?: number) =>
   typeof value === 'number' ? `₩${value.toLocaleString('ko-KR')}` : '-';
@@ -45,6 +46,7 @@ const InfoRow = ({
 export default function CollectionDetailScreen() {
   const { collectionItemId } = useLocalSearchParams<{ collectionItemId: string }>();
   const router = useRouter();
+  const goBack = useGoBack();
   const insets = useSafeAreaInsets();
 
   const itemId = Number(collectionItemId);
@@ -78,7 +80,7 @@ export default function CollectionDetailScreen() {
     if (!ok) return;
 
     removeCollection.mutate(item.collectionItemId, {
-      onSuccess: () => router.back(),
+      onSuccess: () => goBack(),
       onError: () => Alert.alert('실패', '컬렉션 삭제에 실패했습니다.'),
     });
   };
@@ -89,7 +91,7 @@ export default function CollectionDetailScreen() {
     <View className="flex-1 bg-[#F5F5F5]">
       <View className="border-b border-gray-200 bg-white" style={{ paddingTop: insets.top }}>
         <View className="h-14 flex-row items-center justify-between px-4">
-          <Pressable accessibilityLabel="뒤로 가기" onPress={() => router.back()}>
+          <Pressable accessibilityLabel="뒤로 가기" onPress={() => goBack()}>
             <BackArrowIcon width={24} height={24} />
           </Pressable>
           <View className="flex-row items-center gap-2">

@@ -8,7 +8,6 @@ import {
   type NotificationItem,
   type NotificationType,
 } from '@/apis/notification/notification';
-import SettingIcon from '@/assets/icons/setting.svg';
 import NotificationCard from '@/components/notification/NotificationCard';
 import { getSectionTitle, NOTIFICATION_FILTERS } from '@/components/notification/notificationMeta';
 import {
@@ -16,10 +15,12 @@ import {
   useReadAllNotifications,
   useReadNotification,
 } from '@/hooks/notifications';
+import { useGoBack } from '@/lib/navigation';
 
 /** 알림 목록 (피그마 N1). 헤더 종 아이콘에서 들어온다. */
 export default function NotificationsScreen() {
   const router = useRouter();
+  const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<NotificationType | undefined>(undefined);
 
@@ -56,19 +57,13 @@ export default function NotificationsScreen() {
         <View className="flex-row items-center gap-3 px-4 py-3">
           <Pressable
             accessibilityLabel="뒤로가기"
-            onPress={() => router.back()}
+            onPress={() => goBack()}
             className="h-9 w-9 items-center justify-center">
             <Text className="text-xl">←</Text>
           </Pressable>
           <Text className="flex-1 text-2xl font-bold text-gray-900">알림</Text>
           <Pressable accessibilityLabel="모두 읽음" onPress={() => readAll.mutate()}>
             <Text className="text-sm text-gray-500">모두 읽음</Text>
-          </Pressable>
-          <Pressable
-            accessibilityLabel="알림 설정"
-            onPress={() => router.push('/notification-settings')}
-            className="h-9 w-9 items-center justify-center">
-            <SettingIcon width={22} height={22} />
           </Pressable>
         </View>
         <ScrollView

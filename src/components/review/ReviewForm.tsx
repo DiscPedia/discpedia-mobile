@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -15,6 +14,7 @@ import BackArrowIcon from '@/assets/icons/backArrow.svg';
 import { StarRatingInput } from '@/components/common/StarRatingInput';
 import { Image } from '@/components/ui/image';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
+import { useGoBack } from '@/lib/navigation';
 
 type FormAlbum = {
   title?: string;
@@ -52,7 +52,7 @@ const ReviewForm = ({
   isSubmitting,
   onSubmit,
 }: Props) => {
-  const router = useRouter();
+  const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const [rating, setRating] = useState(initialRating);
   const [content, setContent] = useState(initialContent);
@@ -65,7 +65,7 @@ const ReviewForm = ({
       className="flex-1 bg-white"
       style={{ paddingTop: insets.top }}>
       <View className="h-14 flex-row items-center justify-between border-b border-gray-100 px-4">
-        <Pressable accessibilityLabel="뒤로 가기" onPress={() => router.back()} className="p-1">
+        <Pressable accessibilityLabel="뒤로 가기" onPress={() => goBack()} className="p-1">
           <BackArrowIcon width={24} height={24} />
         </Pressable>
         <Text className="text-base font-semibold text-gray-900">{title}</Text>

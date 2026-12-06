@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { ApiError } from '@/apis/auth/ApiService';
+import { getCollectionAlbumAladinItemId } from '@/apis/collection/collection';
 import type { ReviewItem, ReviewSort } from '@/apis/review';
 import AlbumHero from '@/components/detail/AlbumHero';
 import BottomCTA from '@/components/detail/BottomCTA';
@@ -15,9 +16,15 @@ import ReviewSummary from '@/components/detail/ReviewSummary';
 import SpecList from '@/components/detail/SpecList';
 import { useAlbumDetail } from '@/hooks/albums';
 import { useMe } from '@/hooks/me';
-import { useAlbumReviews, useDeleteReview, useToggleReviewLike } from '@/hooks/reviews';
+import {
+  useAlbumReviews,
+  useDeleteReview,
+  useMyReviewForAlbum,
+  useToggleReviewLike,
+} from '@/hooks/reviews';
 import { useToggleWishlist, useWishlistItems } from '@/hooks/wishlist';
 import { confirm } from '@/lib/confirm';
+import { useGoBack } from '@/lib/navigation';
 
 const formatDate = (value: string) => value.replaceAll('-', '.');
 const formatWon = (value: number) => `${value.toLocaleString('ko-KR')}원`;
@@ -34,6 +41,7 @@ const toReviewDistribution = (ratingDistribution: Record<string, number> = {}) =
 export default function DetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const goBack = useGoBack();
   const aladinItemId = Number(id);
   const [sort, setSort] = useState<ReviewSort>('LATEST');
 
@@ -44,9 +52,11 @@ export default function DetailScreen() {
   const toggleWishlist = useToggleWishlist();
   const toggleLike = useToggleReviewLike(aladinItemId, sort);
   const removeReview = useDeleteReview(aladinItemId);
+  const myReview = useMyReviewForAlbum(aladinItemId);
 
+  // 컬렉션 응답의 앨범에는 albumId가 없고 aladinItemId만 온다
   const isWishlisted = (wishlist.data?.items ?? []).some(
-    (item) => item.album.albumId === aladinItemId,
+    (item) => getCollectionAlbumAladinItemId(item.album) === aladinItemId,
   );
 
   const specItems = useMemo(() => {
@@ -62,13 +72,9 @@ export default function DetailScreen() {
     ].filter((item): item is string => Boolean(item));
   }, [album.data]);
 
-  const handleToggleWishlist = async () => {
+  const handleToggleWishlist = () => {
+    // 하트를 누르면 바로 등록·취소한다. 채워진 빨간 하트로 등록 상태를 보여준다.
     if (!album.data || toggleWishlist.isPending) return;
-
-    const ok = await confirm(
-      isWishlisted ? '위시리스트에서 삭제하시겠습니까?' : '위시리스트에 등록하시겠습니까?',
-    );
-    if (!ok) return;
 
     toggleWishlist.mutate(
       { aladinItemId, isWishlisted, purchasePrice: album.data.priceSales },
@@ -104,7 +110,7 @@ export default function DetailScreen() {
 
     return (
       <View className="flex-1 bg-[#F5F5F5]">
-        <DetailHeader onBack={() => router.back()} />
+        <DetailHeader onBack={() => goBack()} />
         <View className="items-center px-5 pt-20">
           <Text className="text-center text-sm text-gray-500">
             음반 상세 정보를 불러오지 못했습니다.
@@ -136,7 +142,7 @@ export default function DetailScreen() {
           <View className="mt-4 h-6 w-56 rounded bg-gray-100" />
           <View className="mt-3 h-4 w-28 rounded bg-gray-100" />
         </View>
-        <DetailHeader onBack={() => router.back()} />
+        <DetailHeader onBack={() => goBack()} />
       </View>
     );
   }
@@ -165,9 +171,24 @@ export default function DetailScreen() {
           rating={summary?.averageRating ?? 0}
           totalReviews={summary?.ratingCount ?? 0}
           distribution={toReviewDistribution(summary?.ratingDistribution)}
-          onWriteReview={() =>
-            router.push({ pathname: '/review/write/[id]', params: { id: String(aladinItemId) } })
-          }
+          hasMyReview={Boolean(myReview.data)}
+          onWriteReview={() => {
+            // 이미 쓴 리뷰가 있으면 새로 쓰지 않고 그 리뷰를 불러와 수정한다
+            const mine = myReview.data;
+            if (mine) {
+              router.push({
+                pathname: '/review/edit/[reviewId]',
+                params: {
+                  reviewId: String(mine.reviewId),
+                  albumId: String(aladinItemId),
+                  rating: String(mine.rating),
+                  content: mine.content,
+                },
+              });
+              return;
+            }
+            router.push({ pathname: '/review/write/[id]', params: { id: String(aladinItemId) } });
+          }}
         />
         <ReviewList
           items={reviews.data?.items ?? []}
@@ -193,7 +214,7 @@ export default function DetailScreen() {
       </ScrollView>
 
       <DetailHeader
-        onBack={() => router.back()}
+        onBack={() => goBack()}
         onToggleLike={handleToggleWishlist}
         onOpenProduct={handleOpenProduct}
         liked={isWishlisted}

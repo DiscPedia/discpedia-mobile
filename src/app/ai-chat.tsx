@@ -15,6 +15,7 @@ import {
 import { aiErrorMessage, isApiErrorCode } from '@/apis/ai/errors';
 import AiChatInput from '@/components/ai/AiChatInput';
 import AiChatMessages, { type AiChatMessage } from '@/components/ai/AiChatMessages';
+import { useGoBack } from '@/lib/navigation';
 
 const welcomeMessage: AiChatMessage = {
   id: 'welcome',
@@ -57,6 +58,7 @@ const sendWithRetry = async (conversationId: string, clientMessageId: string, te
 /** AI에게 물어보기 (웹 AiChatPage 대응). 최근 대화를 이어 보여주고, 홈에서 질문을 들고 오면 새 대화로 시작한다. */
 export default function AiChatScreen() {
   const router = useRouter();
+  const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ initialMessage?: string }>();
   const initialMessage = params.initialMessage?.trim() ?? '';
@@ -166,7 +168,7 @@ export default function AiChatScreen() {
         <View className="h-[68px] flex-row items-center justify-between px-4">
           <Pressable
             accessibilityLabel="뒤로 가기"
-            onPress={() => router.back()}
+            onPress={() => goBack()}
             className="h-10 w-10 justify-center">
             <Text className="text-[28px] font-light text-[#151923]">←</Text>
           </Pressable>

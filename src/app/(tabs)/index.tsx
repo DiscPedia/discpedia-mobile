@@ -2,9 +2,13 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import type { NewRelease, UsedAlbum } from '@/apis/aladin';
+import { albumIdFromNotification, type NotificationItem } from '@/apis/notification/notification';
 import AiRecommendationCard from '@/components/home/AiRecommendationCard';
+import { ArtistNewsBanner, ArtistNewsSection } from '@/components/home/ArtistNews';
+import { ARTIST_NEWS_TYPES } from '@/components/notification/notificationMeta';
 import { Image } from '@/components/ui/image';
 import { useNewReleases, useUsedAlbums } from '@/hooks/albums';
+import { useNotifications, useReadNotification } from '@/hooks/notifications';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
 
 const formatDate = (value: string) => value.replaceAll('-', '.');
@@ -118,44 +122,39 @@ const SectionHeader = ({
   </View>
 );
 
-// 웹 HomePage에 하드코딩돼 있던 목업 — 서버 API가 생기면 교체한다.
-const artistNews = [
-  {
-    id: 1,
-    name: '한로로-자문실구름 클럽',
-    subtitle: '정규 1집 발매 예정',
-    tags: ['LP', '발매 예정', '관심 아티스트'],
-  },
-  {
-    id: 2,
-    name: '실리카겔 · SGTAPE-02',
-    subtitle: 'LP 바이닐',
-    tags: ['LP', '관심 아티스트'],
-  },
-];
+/** 홈 '관심 아티스트 소식'에 보여줄 개수 */
+const ARTIST_NEWS_LIMIT = 3;
 
 export default function HomeScreen() {
   const router = useRouter();
   const newReleases = useNewReleases({ page: 0, size: 20 });
   const usedAlbums = useUsedAlbums({ page: 0, size: 20 });
 
+  const notifications = useNotifications();
+  const readNotification = useReadNotification();
+
   const openDetail = (aladinItemId: number) =>
     router.push({ pathname: '/detail/[id]', params: { id: String(aladinItemId) } });
+
+  // 관심 아티스트 소식 = 알림 중 신보·예약판매. 배너는 그중 안 읽은 가장 최근 것.
+  const artistNews = (notifications.data?.items ?? []).filter((item) =>
+    ARTIST_NEWS_TYPES.includes(item.type),
+  );
+  const bannerItem = artistNews.find((item) => !item.read);
+
+  const openNews = (item: NotificationItem) => {
+    if (!item.read) readNotification.mutate(item.notificationId);
+    const albumId = albumIdFromNotification(item);
+    if (albumId !== null) openDetail(albumId);
+    else router.push('/notifications');
+  };
 
   return (
     <ScrollView
       className="flex-1 bg-[#F5F5F5]"
       contentContainerClassName="gap-6 px-4 pb-8 pt-4"
       showsVerticalScrollIndicator={false}>
-      <View className="flex-row items-center gap-3 rounded-2xl border border-orange-100 bg-white px-4 py-3 shadow-sm">
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-orange-50">
-          <Text className="text-xl">🔥</Text>
-        </View>
-        <View>
-          <Text className="text-sm font-semibold text-gray-700">한로로 - 이상비행 LP 리프레스</Text>
-          <Text className="text-sm text-gray-500">예약판매 오늘 14:00 시작!</Text>
-        </View>
-      </View>
+      {bannerItem ? <ArtistNewsBanner item={bannerItem} onPress={openNews} /> : null}
 
       <AiRecommendationCard
         onAlbumPress={openDetail}
@@ -222,31 +221,12 @@ export default function HomeScreen() {
         ) : null}
       </View>
 
-      <View className="gap-3">
-        <Text className="text-lg font-semibold text-gray-900">관심 아티스트 소식</Text>
-        {artistNews.map((item) => (
-          <View
-            key={item.id}
-            className="flex-row items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-            <View className="h-12 w-12 items-center justify-center rounded-full bg-yellow-100">
-              <View className="h-5 w-5 rounded-full bg-black" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-gray-900">{item.name}</Text>
-              <Text className="mt-1 text-xs text-gray-500">{item.subtitle}</Text>
-              <View className="mt-2 flex-row flex-wrap gap-1">
-                {item.tags.map((tag) => (
-                  <Text
-                    key={tag}
-                    className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] text-gray-600">
-                    {tag}
-                  </Text>
-                ))}
-              </View>
-            </View>
-          </View>
-        ))}
-      </View>
+      <ArtistNewsSection
+        items={artistNews.slice(0, ARTIST_NEWS_LIMIT)}
+        isPending={notifications.isPending}
+        isError={notifications.isError}
+        onPress={openNews}
+      />
     </ScrollView>
   );
 }

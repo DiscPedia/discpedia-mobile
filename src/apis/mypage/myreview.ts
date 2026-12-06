@@ -76,3 +76,26 @@ export const getMyReview = async (): Promise<MyReviewItem[]> => {
   const page = await getMyReviews();
   return page.items;
 };
+
+/** 내 리뷰를 찾을 때 최대 몇 페이지까지 볼지 (50개씩) */
+const FIND_MAX_PAGES = 10;
+
+/**
+ * 내 리뷰 목록을 앞에서부터 넘기며 조건에 맞는 리뷰를 찾는다. 없으면 null.
+ * 앨범별 내 리뷰를 바로 주는 API가 없어 /me/reviews를 쓴다 (한 앨범에 리뷰는 1개).
+ */
+export const findMyReview = async (
+  predicate: (item: MyReviewItem) => boolean,
+): Promise<MyReviewItem | null> => {
+  for (let page = 0; page < FIND_MAX_PAGES; page += 1) {
+    const result = await getMyReviews({ page, size: 50 });
+    const found = result.items.find(predicate);
+    if (found) return found;
+    if (!result.hasNext) return null;
+  }
+  return null;
+};
+
+/** 이 앨범(알라딘 itemId)에 내가 쓴 리뷰. /me/reviews의 album.albumId가 알라딘 itemId다 */
+export const findMyReviewForAlbum = (aladinItemId: number) =>
+  findMyReview((item) => item.album.albumId === aladinItemId);

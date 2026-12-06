@@ -1,9 +1,10 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Alert } from 'react-native';
 
 import ReviewForm from '@/components/review/ReviewForm';
 import { useAlbumDetail } from '@/hooks/albums';
 import { useUpdateReview } from '@/hooks/reviews';
+import { useGoBack } from '@/lib/navigation';
 
 /**
  * 웹은 라우터 state로 리뷰 객체를 통째로 넘겼지만, 앱 라우터는 문자열 파라미터만
@@ -16,7 +17,7 @@ export default function EditReviewScreen() {
     rating?: string;
     content?: string;
   }>();
-  const router = useRouter();
+  const goBack = useGoBack();
   const aladinItemId = Number(albumId);
 
   const album = useAlbumDetail(aladinItemId);
@@ -38,7 +39,7 @@ export default function EditReviewScreen() {
         updateReview.mutate(
           { reviewId: Number(reviewId), ...values },
           {
-            onSuccess: () => router.back(),
+            onSuccess: () => goBack(),
             onError: () => Alert.alert('실패', '리뷰 수정에 실패했습니다.'),
           },
         )

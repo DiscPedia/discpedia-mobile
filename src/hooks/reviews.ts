@@ -12,9 +12,12 @@ import {
   type ReviewItem,
   type ReviewSort,
 } from '@/apis/review';
+import { findMyReviewForAlbum } from '@/apis/mypage/myreview';
 
 export const reviewKeys = {
   album: (aladinItemId: number) => ['reviews', aladinItemId] as const,
+  /** album 키 아래에 둬서 리뷰 작성·수정·삭제 때 함께 갱신된다 */
+  mine: (aladinItemId: number) => ['reviews', aladinItemId, 'mine'] as const,
   albumSorted: (aladinItemId: number, sort: ReviewSort) => ['reviews', aladinItemId, sort] as const,
 };
 
@@ -113,3 +116,11 @@ export const useUpdateReview = (aladinItemId: number) => {
     onSuccess: invalidate,
   });
 };
+
+/** 이 앨범에 내가 쓴 리뷰 (없으면 null). 있으면 상세의 '리뷰 작성하기'가 '리뷰 수정하기'가 된다. */
+export const useMyReviewForAlbum = (aladinItemId: number) =>
+  useQuery({
+    queryKey: reviewKeys.mine(aladinItemId),
+    queryFn: () => findMyReviewForAlbum(aladinItemId),
+    enabled: Number.isFinite(aladinItemId),
+  });

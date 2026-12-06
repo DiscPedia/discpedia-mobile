@@ -77,3 +77,6 @@ export const getSectionTitle = (iso: string, now = new Date()) => {
   if (date.getTime() >= startOfToday - 6 * 24 * 60 * 60 * 1000) return '이번 주';
   return '이전';
 };
+
+/** 홈 '관심 아티스트 소식'에 보여줄 알림 종류 (신보·예약판매) */
+export const ARTIST_NEWS_TYPES: readonly string[] = ['ARTIST_NEW_RELEASE', 'PREORDER_REMINDER'];
