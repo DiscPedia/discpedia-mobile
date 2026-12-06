@@ -133,11 +133,19 @@ export const getPushToken = async (): Promise<string | null> => {
   return getToken(messaging());
 };
 
+/** 앱을 보고 있을 때 온 푸시. 시스템 알림이 뜨지 않으므로 앱 안 배너로 보여준다. */
+export type ForegroundPush = {
+  title: string;
+  body: string;
+  /** 탭했을 때 열 음반. 없으면 null */
+  albumId: number | null;
+};
+
 type PushListeners = {
   /** 알림을 탭해서 앱이 열렸을 때. 열 음반이 없으면 부르지 않는다. */
   onOpenAlbum: (albumId: number) => void;
-  /** 앱을 보고 있는 중에 푸시가 왔을 때 (시스템 알림은 뜨지 않는다) */
-  onForegroundMessage: () => void;
+  /** 앱을 보고 있는 중에 푸시가 왔을 때 (안드로이드·iOS 모두 시스템 알림은 뜨지 않는다) */
+  onForegroundMessage: (push: ForegroundPush) => void;
 };
 
 // 앱을 알림으로 처음 열었을 때의 메시지는 한 번만 처리한다 (재로그인 등으로 다시 구독해도).
@@ -156,7 +164,13 @@ export const subscribePush = ({ onOpenAlbum, onForegroundMessage }: PushListener
         .then((granted) => (granted ? registerToken(token) : undefined))
         .catch((err) => console.error('[push] 토큰 갱신 등록 실패', err));
     }),
-    onMessage(messaging(), () => onForegroundMessage()),
+    onMessage(messaging(), (message) =>
+      onForegroundMessage({
+        title: message.notification?.title ?? '새 알림',
+        body: message.notification?.body ?? '',
+        albumId: albumIdFromPushData(message.data),
+      }),
+    ),
     onNotificationOpenedApp(messaging(), open),
   ];
 

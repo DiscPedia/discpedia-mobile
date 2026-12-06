@@ -38,6 +38,13 @@ const NOTIFICATION_META: Record<NotificationType, NotificationMeta> = {
     iconBg: 'bg-amber-50',
     icon: '↕',
   },
+  REVIEW_LIKE: {
+    label: '좋아요',
+    badge: 'bg-red-50',
+    badgeText: 'text-red-500',
+    iconBg: 'bg-red-50',
+    icon: '♥',
+  },
 };
 
 /** 백엔드에 새 종류가 생겨도 화면이 깨지지 않게 기본값을 쓴다 */
@@ -57,6 +64,7 @@ export const NOTIFICATION_FILTERS: { label: string; type?: NotificationType }[] 
   { label: '예약판매', type: 'PREORDER_REMINDER' },
   { label: '목표가', type: 'PRICE_TARGET_REACHED' },
   { label: '시세', type: 'PRICE_CHANGE' },
+  { label: '좋아요', type: 'REVIEW_LIKE' },
 ];
 
 /** "10분 전", "3시간 전", "4일 전" */

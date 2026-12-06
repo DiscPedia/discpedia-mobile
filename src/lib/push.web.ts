@@ -5,9 +5,15 @@ export const syncPushRegistration = async () => {};
 
 export const getPushToken = async (): Promise<string | null> => null;
 
+export type ForegroundPush = {
+  title: string;
+  body: string;
+  albumId: number | null;
+};
+
 type PushListeners = {
   onOpenAlbum: (albumId: number) => void;
-  onForegroundMessage: () => void;
+  onForegroundMessage: (push: ForegroundPush) => void;
 };
 
 export const subscribePush = (_listeners: PushListeners) => () => {};

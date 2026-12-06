@@ -6,7 +6,11 @@ import type { PageResponse } from '../commontype';
 
 /** 백엔드 P2ApiEnums.NotificationType */
 export type NotificationType =
-  'ARTIST_NEW_RELEASE' | 'PREORDER_REMINDER' | 'PRICE_TARGET_REACHED' | 'PRICE_CHANGE';
+  | 'ARTIST_NEW_RELEASE'
+  | 'PREORDER_REMINDER'
+  | 'PRICE_TARGET_REACHED'
+  | 'PRICE_CHANGE'
+  | 'REVIEW_LIKE';
 
 export type NotificationReadFilter = 'ALL' | 'UNREAD' | 'READ';
 
@@ -42,6 +46,8 @@ export type NotificationSettings = {
   artistNewReleaseEnabled: boolean;
   preorderReminderEnabled: boolean;
   priceAlertEnabled: boolean;
+  /** 내 리뷰에 다른 사람이 좋아요를 눌렀을 때 */
+  reviewLikeEnabled: boolean;
   updatedAt: string | null;
 };
 
