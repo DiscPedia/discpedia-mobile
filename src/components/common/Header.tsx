@@ -3,7 +3,6 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AlarmIcon from '@/assets/icons/alarm.svg';
-import SettingIcon from '@/assets/icons/setting.svg';
 import { useUnreadNotificationCount } from '@/hooks/notifications';
 
 /** 웹 BackgroundPage의 상단 Header 대응 — 탭 레이아웃의 공통 헤더로 쓴다. */
@@ -37,12 +36,6 @@ const Header = () => {
             {hasUnread && (
               <View className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ED732E]" />
             )}
-          </Pressable>
-          <Pressable
-            accessibilityLabel="설정"
-            onPress={() => router.navigate('/my-page')}
-            className="h-11 w-11 items-center justify-center rounded-full">
-            <SettingIcon width={40} height={40} />
           </Pressable>
         </View>
       </View>
