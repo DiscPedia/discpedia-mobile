@@ -15,10 +15,12 @@ import {
   useReadAllNotifications,
   useReadNotification,
 } from '@/hooks/notifications';
+import { useGoBack } from '@/lib/navigation';
 
 /** 알림 목록 (피그마 N1). 헤더 종 아이콘에서 들어온다. */
 export default function NotificationsScreen() {
   const router = useRouter();
+  const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<NotificationType | undefined>(undefined);
 
@@ -55,7 +57,7 @@ export default function NotificationsScreen() {
         <View className="flex-row items-center gap-3 px-4 py-3">
           <Pressable
             accessibilityLabel="뒤로가기"
-            onPress={() => router.back()}
+            onPress={() => goBack()}
             className="h-9 w-9 items-center justify-center">
             <Text className="text-xl">←</Text>
           </Pressable>

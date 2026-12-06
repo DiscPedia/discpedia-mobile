@@ -1,13 +1,14 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Alert } from 'react-native';
 
 import ReviewForm from '@/components/review/ReviewForm';
 import { useAlbumDetail } from '@/hooks/albums';
 import { useCreateReview } from '@/hooks/reviews';
+import { useGoBack } from '@/lib/navigation';
 
 export default function WriteReviewScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
+  const goBack = useGoBack();
   const aladinItemId = Number(id);
 
   const album = useAlbumDetail(aladinItemId);
@@ -25,7 +26,7 @@ export default function WriteReviewScreen() {
       isSubmitting={createReview.isPending}
       onSubmit={(values) =>
         createReview.mutate(values, {
-          onSuccess: () => router.back(),
+          onSuccess: () => goBack(),
           onError: () => Alert.alert('실패', '리뷰 작성에 실패했습니다.'),
         })
       }
