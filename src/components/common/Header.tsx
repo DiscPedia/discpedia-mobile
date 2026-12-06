@@ -24,6 +24,12 @@ const Header = () => {
         </Pressable>
         <View className="flex-row items-center gap-2">
           <Pressable
+            accessibilityLabel="AI에게 물어보기"
+            onPress={() => router.push('/ai-chat')}
+            className="h-8 items-center justify-center rounded-lg bg-black px-2.5">
+            <Text className="text-xs font-bold text-[#FFDC39]">AI</Text>
+          </Pressable>
+          <Pressable
             accessibilityLabel="알림"
             onPress={() => router.navigate('/notifications')}
             className="h-9 w-9 items-center justify-center rounded-full">
