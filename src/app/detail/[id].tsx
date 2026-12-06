@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { ApiError } from '@/apis/auth/ApiService';
+import { getCollectionAlbumAladinItemId } from '@/apis/collection/collection';
 import type { ReviewItem, ReviewSort } from '@/apis/review';
 import AlbumHero from '@/components/detail/AlbumHero';
 import BottomCTA from '@/components/detail/BottomCTA';
@@ -45,8 +46,9 @@ export default function DetailScreen() {
   const toggleLike = useToggleReviewLike(aladinItemId, sort);
   const removeReview = useDeleteReview(aladinItemId);
 
+  // 컬렉션 응답의 앨범에는 albumId가 없고 aladinItemId만 온다
   const isWishlisted = (wishlist.data?.items ?? []).some(
-    (item) => item.album.albumId === aladinItemId,
+    (item) => getCollectionAlbumAladinItemId(item.album) === aladinItemId,
   );
 
   const specItems = useMemo(() => {
@@ -62,13 +64,9 @@ export default function DetailScreen() {
     ].filter((item): item is string => Boolean(item));
   }, [album.data]);
 
-  const handleToggleWishlist = async () => {
+  const handleToggleWishlist = () => {
+    // 하트를 누르면 바로 등록·취소한다. 채워진 빨간 하트로 등록 상태를 보여준다.
     if (!album.data || toggleWishlist.isPending) return;
-
-    const ok = await confirm(
-      isWishlisted ? '위시리스트에서 삭제하시겠습니까?' : '위시리스트에 등록하시겠습니까?',
-    );
-    if (!ok) return;
 
     toggleWishlist.mutate(
       { aladinItemId, isWishlisted, purchasePrice: album.data.priceSales },

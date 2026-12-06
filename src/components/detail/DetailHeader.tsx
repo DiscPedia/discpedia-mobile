@@ -34,10 +34,11 @@ const DetailHeader = ({
       <View className="flex-row items-center gap-2">
         <Pressable
           accessibilityLabel={liked ? '위시리스트에서 삭제' : '위시리스트에 추가'}
+          accessibilityState={{ selected: liked, disabled: likeDisabled }}
           disabled={likeDisabled}
           onPress={onToggleLike}
           className="h-9 w-9 items-center justify-center rounded-full bg-white/70">
-          <Text className={`text-lg ${liked ? 'text-red-500' : 'text-gray-900'}`}>
+          <Text className={`text-xl leading-6 ${liked ? 'text-red-500' : 'text-gray-900'}`}>
             {liked ? '♥' : '♡'}
           </Text>
         </Pressable>
