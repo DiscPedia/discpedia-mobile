@@ -6,7 +6,8 @@ import { getHighQualityCoverUrl } from '@/util/imageUtil';
 
 export type RecordItem = {
   id: number;
-  label: string;
+  /** 왼쪽 위 배지 (NEW·USED 등). 없으면 표시하지 않는다 */
+  label?: string;
   format: string;
   title: string;
   subtitle: string;
@@ -30,9 +31,13 @@ const Record = ({ item }: { item: RecordItem }) => {
           />
         ) : null}
         <View className="absolute left-4 right-4 top-4 flex-row items-center justify-between">
-          <Text className="rounded-full bg-blue-500 px-2 py-0.5 text-[10px] font-semibold text-white">
-            {item.label}
-          </Text>
+          {item.label ? (
+            <Text className="rounded-full bg-blue-500 px-2 py-0.5 text-[10px] font-semibold text-white">
+              {item.label}
+            </Text>
+          ) : (
+            <View />
+          )}
           <Text className="rounded-full bg-black px-2 py-0.5 text-[10px] font-semibold text-white">
             {item.format}
           </Text>
