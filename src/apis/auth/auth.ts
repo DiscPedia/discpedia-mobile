@@ -117,3 +117,12 @@ export async function logout() {
     await useAuthStore.getState().clear();
   }
 }
+
+/**
+ * 회원 탈퇴. 서버가 계정과 모든 데이터(푸시 기기 포함)를 지운다.
+ * 토큰을 지우면 루트 가드가 로그인 화면으로 보낸다.
+ */
+export async function deleteAccount() {
+  await call('/api/v1/me', 'DELETE');
+  await useAuthStore.getState().clear();
+}
