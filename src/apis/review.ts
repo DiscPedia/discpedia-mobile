@@ -117,3 +117,27 @@ export const updateReview = async (
 export const deleteReview = async (reviewId: number): Promise<void> => {
   await call(`/api/v1/reviews/${reviewId}`, 'DELETE');
 };
+
+/** 리뷰 신고 사유 (서버 enum과 같다) */
+export type ReviewReportReason = 'SPAM' | 'ABUSE' | 'SEXUAL' | 'PERSONAL_INFO' | 'OTHER';
+
+export type ReviewReportResponse = {
+  reportId: number;
+  /** 신고가 쌓여 모든 사용자에게 숨겨졌는지 */
+  hidden: boolean;
+};
+
+/** 리뷰 신고. 같은 리뷰를 다시 신고해도 한 번으로 친다. 신고한 리뷰는 내 목록에서 사라진다. */
+export const reportReview = async (
+  reviewId: number,
+  reason: ReviewReportReason,
+  detail?: string,
+): Promise<ReviewReportResponse> => {
+  const trimmed = detail?.trim();
+  const res = (await call(`/api/v1/reviews/${reviewId}/reports`, 'POST', {
+    reason,
+    detail: trimmed ? trimmed : null,
+  })) as ApiResponse<ReviewReportResponse>;
+
+  return res.data;
+};

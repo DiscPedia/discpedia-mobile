@@ -12,6 +12,7 @@ type Props = {
   onToggleLike?: (review: ReviewItem) => void;
   onEdit?: (review: ReviewItem) => void;
   onDelete?: (review: ReviewItem) => void;
+  onReport?: (review: ReviewItem) => void;
 };
 
 const formatDate = (value: string) => value.split('T')[0]?.replaceAll('-', '.') ?? value;
@@ -26,6 +27,7 @@ const ReviewList = ({
   onToggleLike,
   onEdit,
   onDelete,
+  onReport,
 }: Props) => {
   const sortPillClassName = (active: boolean) =>
     `rounded-full px-3 py-1 ${active ? 'bg-white shadow-sm' : ''}`;
@@ -110,6 +112,15 @@ const ReviewList = ({
                         {item.likedByMe ? '♥' : '♡'} {item.likeCount}
                       </Text>
                     </Pressable>
+                    {!isMine && onReport ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`${item.writer.nickname}님의 리뷰 신고`}
+                        hitSlop={6}
+                        onPress={() => onReport(item)}>
+                        <Text className="text-xs font-medium text-gray-400">신고</Text>
+                      </Pressable>
+                    ) : null}
                     {isMine ? (
                       <>
                         <Pressable onPress={() => onEdit?.(item)}>

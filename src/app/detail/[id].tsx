@@ -5,13 +5,14 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { ApiError } from '@/apis/auth/ApiService';
 import { getCollectionAlbumAladinItemId } from '@/apis/collection/collection';
-import type { ReviewItem, ReviewSort } from '@/apis/review';
+import type { ReviewItem, ReviewReportReason, ReviewSort } from '@/apis/review';
 import AlbumHero from '@/components/detail/AlbumHero';
 import BottomCTA from '@/components/detail/BottomCTA';
 import DetailHeader from '@/components/detail/DetailHeader';
 import PriceInfo from '@/components/detail/PriceInfo';
 import ProductInfo from '@/components/detail/ProductInfo';
 import ReviewList from '@/components/detail/ReviewList';
+import ReviewReportSheet from '@/components/detail/ReviewReportSheet';
 import ReviewSummary from '@/components/detail/ReviewSummary';
 import SpecList from '@/components/detail/SpecList';
 import { useAlbumDetail } from '@/hooks/albums';
@@ -19,6 +20,7 @@ import { useMe } from '@/hooks/me';
 import {
   useAlbumReviews,
   useDeleteReview,
+  useReportReview,
   useMyReviewForAlbum,
   useToggleReviewLike,
 } from '@/hooks/reviews';
@@ -52,6 +54,8 @@ export default function DetailScreen() {
   const toggleWishlist = useToggleWishlist();
   const toggleLike = useToggleReviewLike(aladinItemId, sort);
   const removeReview = useDeleteReview(aladinItemId);
+  const reportReview = useReportReview(aladinItemId);
+  const [reportTarget, setReportTarget] = useState<ReviewItem | null>(null);
   const myReview = useMyReviewForAlbum(aladinItemId);
 
   // 컬렉션 응답의 앨범에는 albumId가 없고 aladinItemId만 온다
@@ -92,6 +96,30 @@ export default function DetailScreen() {
     const productUrl = album.data?.productUrl;
     if (!productUrl) return;
     void WebBrowser.openBrowserAsync(productUrl);
+  };
+
+  const handleReportReview = (reason: ReviewReportReason, detail: string) => {
+    if (!reportTarget || reportReview.isPending) return;
+    reportReview.mutate(
+      { reviewId: reportTarget.reviewId, reason, detail },
+      {
+        onSuccess: () => {
+          setReportTarget(null);
+          Alert.alert('신고 접수', '신고가 접수됐어요. 검토 후 조치할게요.');
+        },
+        onError: (error) => {
+          const status = error instanceof ApiError ? error.status : undefined;
+          if (status === 404) {
+            setReportTarget(null);
+            Alert.alert('알림', '이미 삭제된 리뷰예요.');
+          } else if (status === 400) {
+            Alert.alert('알림', '내 리뷰는 신고할 수 없어요.');
+          } else {
+            Alert.alert('실패', '신고에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+          }
+        },
+      },
+    );
   };
 
   const handleDeleteReview = async (review: ReviewItem) => {
@@ -210,8 +238,15 @@ export default function DetailScreen() {
             })
           }
           onDelete={handleDeleteReview}
+          onReport={setReportTarget}
         />
       </ScrollView>
+      <ReviewReportSheet
+        visible={reportTarget !== null}
+        submitting={reportReview.isPending}
+        onClose={() => setReportTarget(null)}
+        onSubmit={handleReportReview}
+      />
 
       <DetailHeader
         onBack={() => goBack()}
