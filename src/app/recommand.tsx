@@ -1,4 +1,3 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import BackHeader from '@/components/common/BackHeader';
@@ -6,17 +5,14 @@ import FavoriteArtistPicker from '@/components/recommand/FavoriteArtistPicker';
 import { useFavoriteArtists } from '@/hooks/artists';
 import { useGoBack } from '@/lib/navigation';
 
+/** My 탭 > 관심 아티스트 관리. 첫 가입 온보딩은 onboarding 화면이 따로 맡는다. */
 export default function RecommandScreen() {
-  // 웹은 로그인 직후 온보딩으로도 쓰지만, 앱은 My 탭의 관리 진입이 기본이다.
-  const { onboarding } = useLocalSearchParams<{ onboarding?: string }>();
-  const isOnboarding = onboarding === '1';
-  const router = useRouter();
-  const goBack = useGoBack();
+  const goBack = useGoBack('/my-page');
   const favorites = useFavoriteArtists();
 
   return (
     <View className="flex-1 bg-[#F5F5F6]">
-      <BackHeader title="관심 아티스트" />
+      <BackHeader title="관심 아티스트 관리" fallback="/my-page" />
       {favorites.isPending ? (
         <View className="flex-1 items-center justify-center">
           <Text className="text-sm text-[#8B8B93]">아티스트 불러오는 중...</Text>
@@ -24,8 +20,9 @@ export default function RecommandScreen() {
       ) : (
         <FavoriteArtistPicker
           initialSelectedIds={(favorites.data ?? []).map((item) => item.artistId)}
-          completeOnboarding={isOnboarding}
-          onSaved={() => (isOnboarding ? router.replace('/') : goBack())}
+          completeOnboarding={false}
+          showTitle={false}
+          onSaved={goBack}
         />
       )}
     </View>

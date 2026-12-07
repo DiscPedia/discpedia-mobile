@@ -3,7 +3,6 @@ import { Alert, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getCollectionAlbumAladinItemId } from '@/apis/collection/collection';
-import BackArrowIcon from '@/assets/icons/backArrow.svg';
 import CalendarIcon from '@/assets/icons/calendar.svg';
 import ConditionIcon from '@/assets/icons/condition.svg';
 import DollarIcon from '@/assets/icons/dollar.svg';
@@ -16,6 +15,7 @@ import { useCollectionItemDetail, useDeleteCollection } from '@/hooks/collection
 import { confirm } from '@/lib/confirm';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
 import { useGoBack } from '@/lib/navigation';
+import BackButton from '@/components/common/BackButton';
 
 const formatWon = (value?: number) =>
   typeof value === 'number' ? `₩${value.toLocaleString('ko-KR')}` : '-';
@@ -46,7 +46,7 @@ const InfoRow = ({
 export default function CollectionDetailScreen() {
   const { collectionItemId } = useLocalSearchParams<{ collectionItemId: string }>();
   const router = useRouter();
-  const goBack = useGoBack();
+  const goBack = useGoBack('/collection');
   const insets = useSafeAreaInsets();
 
   const itemId = Number(collectionItemId);
@@ -91,9 +91,7 @@ export default function CollectionDetailScreen() {
     <View className="flex-1 bg-[#F5F5F5]">
       <View className="border-b border-gray-200 bg-white" style={{ paddingTop: insets.top }}>
         <View className="h-14 flex-row items-center justify-between px-4">
-          <Pressable accessibilityLabel="뒤로 가기" onPress={() => goBack()}>
-            <BackArrowIcon width={24} height={24} />
-          </Pressable>
+          <BackButton onPress={goBack} />
           <View className="flex-row items-center gap-2">
             <Pressable accessibilityLabel="공유" onPress={handleShare} className="p-2">
               <ShareIcon width={20} height={20} />

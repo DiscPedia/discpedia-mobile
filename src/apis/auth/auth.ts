@@ -94,6 +94,8 @@ export async function completeOAuthLogin(provider: OAuthProvider, code: string, 
     { code, state },
     oauthCallOptions,
   )) as ApiResponse<OAuthLoginResponse>;
+  // 토큰보다 먼저 정해야 로그인 직후 첫 화면이 온보딩/홈 중 맞는 쪽으로 열린다.
+  useAuthStore.getState().setNeedsOnboarding(!res.data.onboardingCompleted);
   await useAuthStore.getState().setAccessToken(res.data.accessToken.token);
   return res.data;
 }

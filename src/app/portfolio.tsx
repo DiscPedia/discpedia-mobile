@@ -19,7 +19,7 @@ export default function PortfolioScreen() {
 
   return (
     <View className="flex-1 bg-[#F7F7F8]">
-      <BackHeader title="포트폴리오" />
+      <BackHeader title="포트폴리오" fallback="/my-page" />
       <ScrollView contentContainerClassName="gap-7 px-5 pb-10 pt-5">
         {portfolio.isPending ? (
           <View className="gap-6">

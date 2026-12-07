@@ -16,6 +16,7 @@ import {
   useReadNotification,
 } from '@/hooks/notifications';
 import { useGoBack } from '@/lib/navigation';
+import BackButton from '@/components/common/BackButton';
 
 /** 알림 목록 (피그마 N1). 헤더 종 아이콘에서 들어온다. */
 export default function NotificationsScreen() {
@@ -55,12 +56,7 @@ export default function NotificationsScreen() {
     <View className="flex-1 bg-[#F5F5F5]">
       <View className="bg-white" style={{ paddingTop: insets.top }}>
         <View className="flex-row items-center gap-3 px-4 py-3">
-          <Pressable
-            accessibilityLabel="뒤로가기"
-            onPress={() => goBack()}
-            className="h-9 w-9 items-center justify-center">
-            <Text className="text-xl">←</Text>
-          </Pressable>
+          <BackButton onPress={goBack} />
           <Text className="flex-1 text-2xl font-bold text-gray-900">알림</Text>
           <Pressable accessibilityLabel="모두 읽음" onPress={() => readAll.mutate()}>
             <Text className="text-sm text-gray-500">모두 읽음</Text>

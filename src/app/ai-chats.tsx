@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AiConversation } from '@/apis/ai/chat';
 import { useAiConversations, useConversationPreview } from '@/hooks/ai';
 import { useGoBack } from '@/lib/navigation';
+import BackButton from '@/components/common/BackButton';
 
 /** "방금", "10분 전", "3시간 전", "4일 전", 일주일이 넘으면 "12월 1일" */
 const formatUpdatedAt = (iso: string, now = Date.now()) => {
@@ -49,7 +50,7 @@ const ConversationRow = ({
 /** AI 대화 목록. 지난 대화를 골라 이어서 볼 수 있다. */
 export default function AiChatsScreen() {
   const router = useRouter();
-  const goBack = useGoBack();
+  const goBack = useGoBack('/ai-chat');
   const insets = useSafeAreaInsets();
   const conversations = useAiConversations();
 
@@ -74,12 +75,7 @@ export default function AiChatsScreen() {
     <View className="flex-1 bg-[#F5F5F6]">
       <View className="border-b border-black/5 bg-white" style={{ paddingTop: insets.top }}>
         <View className="h-[68px] flex-row items-center justify-between px-4">
-          <Pressable
-            accessibilityLabel="뒤로 가기"
-            onPress={() => goBack()}
-            className="h-10 w-10 justify-center">
-            <Text className="text-[28px] font-light text-[#151923]">←</Text>
-          </Pressable>
+          <BackButton onPress={goBack} />
           <Text className="text-lg font-extrabold text-[#151923]">대화 목록</Text>
           <Pressable onPress={() => router.push('/ai-chat?new=1')}>
             <Text className="text-sm font-semibold text-[#F26D2B]">새 대화</Text>

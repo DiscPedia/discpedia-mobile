@@ -8,6 +8,8 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 type Props = {
   initialSelectedIds: number[];
   completeOnboarding: boolean;
+  /** 온보딩에서만 큰 제목을 보인다. 관리 화면은 상단바가 제목을 대신한다. */
+  showTitle?: boolean;
   onSaved: () => void;
 };
 
@@ -15,7 +17,12 @@ type Props = {
  * 선택 상태를 이 컴포넌트가 들고 있다. 화면은 기존 관심 아티스트를 받아온 뒤에
  * 마운트해서 초기 선택을 props로 넘긴다.
  */
-const FavoriteArtistPicker = ({ initialSelectedIds, completeOnboarding, onSaved }: Props) => {
+const FavoriteArtistPicker = ({
+  initialSelectedIds,
+  completeOnboarding,
+  showTitle = true,
+  onSaved,
+}: Props) => {
   const [keyword, setKeyword] = useState('');
   const [selectedIds, setSelectedIds] = useState(initialSelectedIds);
   const [errorMessage, setErrorMessage] = useState('');
@@ -45,12 +52,12 @@ const FavoriteArtistPicker = ({ initialSelectedIds, completeOnboarding, onSaved 
 
   return (
     <View className="flex-1 px-5 py-6">
-      <Text className="text-[24px] font-extrabold leading-tight text-[#111111]">
-        관심있는 아티스트
-      </Text>
-      <Text className="mt-2 text-[13px] text-[#8B8B93]">
-        선택한 아티스트의 신보 소식을 알려드려요.
-      </Text>
+      {showTitle ? (
+        <Text className="mb-2 text-[24px] font-extrabold leading-tight text-[#111111]">
+          관심있는 아티스트
+        </Text>
+      ) : null}
+      <Text className="text-[13px] text-[#8B8B93]">선택한 아티스트의 신보 소식을 알려드려요.</Text>
 
       <View className="mt-4 h-11 flex-row items-center rounded-[12px] bg-[#ECECEF] px-4">
         <SearchIcon width={16} height={16} opacity={0.5} />
