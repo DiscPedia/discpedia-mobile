@@ -1,21 +1,12 @@
 import type { Href } from 'expo-router';
 import { useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { StarRatingInput } from '@/components/common/StarRatingInput';
 import { Image } from '@/components/ui/image';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
 import { useGoBack } from '@/lib/navigation';
-import BackButton from '@/components/common/BackButton';
+import PageHeader, { HeaderAction } from '@/components/common/PageHeader';
 
 type FormAlbum = {
   title?: string;
@@ -57,7 +48,6 @@ const ReviewForm = ({
   backFallback,
 }: Props) => {
   const goBack = useGoBack(backFallback);
-  const insets = useSafeAreaInsets();
   const [rating, setRating] = useState(initialRating);
   const [content, setContent] = useState(initialContent);
 
@@ -66,19 +56,19 @@ const ReviewForm = ({
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-white"
-      style={{ paddingTop: insets.top }}>
-      <View className="h-14 flex-row items-center justify-between border-b border-gray-100 px-4">
-        <BackButton onPress={goBack} />
-        <Text className="text-base font-semibold text-gray-900">{title}</Text>
-        <Pressable
-          disabled={!canSubmit}
-          onPress={() => onSubmit({ rating, content: content.trim() })}>
-          <Text className={`text-sm font-medium ${canSubmit ? 'text-blue-500' : 'text-gray-300'}`}>
+      className="flex-1 bg-white">
+      <PageHeader
+        title={title}
+        onBack={goBack}
+        right={
+          <HeaderAction
+            onPress={() => onSubmit({ rating, content: content.trim() })}
+            disabled={!canSubmit}
+            tone="primary">
             {isSubmitting ? submittingLabel : submitLabel}
-          </Text>
-        </Pressable>
-      </View>
+          </HeaderAction>
+        }
+      />
 
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="pb-10">
         <View className="items-center border-b border-gray-100 px-5 pb-6 pt-8">

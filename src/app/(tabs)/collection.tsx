@@ -32,7 +32,7 @@ const CollectionCard = ({ item, onPress }: { item: CollectionItem; onPress: () =
     <Image
       source={{ uri: getHighQualityCoverUrl(item.album.coverImageUrl) }}
       contentFit="cover"
-      className="h-[92px] w-[92px] rounded-xl bg-gray-100"
+      className="aspect-square w-full rounded-xl bg-gray-100"
     />
     <View className="mt-3">
       <Text numberOfLines={2} className="text-sm font-semibold text-gray-900">
@@ -41,14 +41,19 @@ const CollectionCard = ({ item, onPress }: { item: CollectionItem; onPress: () =
       <Text numberOfLines={1} className="mt-1 text-xs text-gray-500">
         {item.album.artistName}
       </Text>
-      <Text className="mt-1 text-[11px] text-gray-400">{item.album.releaseDate}</Text>
+      <Text className="mt-1 text-[11px] text-gray-400">
+        {item.album.releaseDate?.replaceAll('-', '.')}
+      </Text>
       {item.status === 'WISHLIST' ? (
         <Text className="mt-2 self-start rounded-full bg-[#EFE8C8] px-2 py-0.5 text-[11px] font-semibold text-[#7A5D00]">
           위시리스트
         </Text>
       ) : (
-        <Text className="mt-2 text-xs text-gray-700">
-          추정가 {formatWon(item.currentEstimatedPrice ?? item.album.listPrice)}
+        <Text className="mt-2 text-xs text-gray-500">
+          추정가{' '}
+          <Text className="font-semibold text-gray-900">
+            {formatWon(item.currentEstimatedPrice ?? item.album.listPrice)}
+          </Text>
         </Text>
       )}
     </View>
@@ -78,7 +83,7 @@ export default function CollectionScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-[#F5F5F5]"
+      className="flex-1 bg-page"
       contentContainerClassName="px-4 pb-10 pt-3"
       showsVerticalScrollIndicator={false}>
       <View className="rounded-2xl bg-[#EBEDF0] p-4">
@@ -106,7 +111,7 @@ export default function CollectionScreen() {
             <Pressable
               key={item.key}
               onPress={() => setActiveTab(item.key)}
-              className={`rounded-full px-4 py-1.5 ${active ? 'bg-[#FF6A00]' : 'bg-[#D9DDE3]'}`}>
+              className={`rounded-full px-4 py-1.5 ${active ? 'bg-brand' : 'bg-[#D9DDE3]'}`}>
               <Text className={`text-xs font-semibold ${active ? 'text-white' : 'text-gray-700'}`}>
                 {item.label}
               </Text>
@@ -135,7 +140,7 @@ export default function CollectionScreen() {
         ) : null}
 
         {!items.isPending && !items.isError ? (
-          <View className="flex-row flex-wrap gap-2">
+          <View className="flex-row flex-wrap justify-between gap-y-3">
             {(items.data?.items ?? []).map((item) => (
               <View key={item.collectionItemId} className="w-[48%]">
                 <CollectionCard

@@ -55,7 +55,7 @@ const NewReleaseCard = ({ item, onPress }: { item: NewRelease; onPress: () => vo
     onPress={onPress}
     className="w-[150px] rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
     <View className="flex-row items-center justify-between gap-2">
-      <Text className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+      <Text className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-info">
         NEW
       </Text>
       <Text className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600">
@@ -71,9 +71,7 @@ const NewReleaseCard = ({ item, onPress }: { item: NewRelease; onPress: () => vo
         {item.artistName}
       </Text>
       <Text className="mt-1 text-[10px] text-gray-400">{formatDate(item.releaseDate)}</Text>
-      <Text className="mt-1 text-sm font-semibold text-[#4C6FFF]">
-        {formatWon(item.priceSales)}
-      </Text>
+      <Text className="mt-1 text-sm font-semibold text-info">{formatWon(item.priceSales)}</Text>
     </View>
   </Pressable>
 );
@@ -83,7 +81,7 @@ const UsedAlbumCard = ({ item, onPress }: { item: UsedAlbum; onPress: () => void
     onPress={onPress}
     className="w-[180px] rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
     <View className="flex-row items-center justify-between gap-2">
-      <Text className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+      <Text className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-info">
         중고
       </Text>
       <Text className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600">
@@ -98,9 +96,7 @@ const UsedAlbumCard = ({ item, onPress }: { item: UsedAlbum; onPress: () => void
       <Text numberOfLines={1} className="text-xs text-gray-500">
         {item.artistName}
       </Text>
-      <Text className="mt-2 text-base font-semibold text-[#4C6FFF]">
-        {formatWon(item.usedPrice)}
-      </Text>
+      <Text className="mt-2 text-base font-semibold text-info">{formatWon(item.usedPrice)}</Text>
     </View>
   </Pressable>
 );
@@ -151,7 +147,7 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-[#F5F5F5]"
+      className="flex-1 bg-page"
       contentContainerClassName="gap-6 px-4 pb-8 pt-4"
       showsVerticalScrollIndicator={false}>
       {bannerItem ? <ArtistNewsBanner item={bannerItem} onPress={openNews} /> : null}
@@ -165,7 +161,7 @@ export default function HomeScreen() {
 
       <View className="gap-3">
         <SectionHeader actionLabel="전체보기" onAction={() => router.push('/new-releases')}>
-          <Text className="rounded-full bg-[#FFB347] px-2 py-0.5 text-[10px] font-semibold text-white">
+          <Text className="rounded-full bg-info px-2 py-0.5 text-[10px] font-semibold text-white">
             NEW
           </Text>
           <Text className="text-lg font-semibold text-gray-900">새로 나온 음반</Text>

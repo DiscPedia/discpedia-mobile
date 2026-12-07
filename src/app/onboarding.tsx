@@ -14,7 +14,7 @@ export default function OnboardingScreen() {
   const favorites = useFavoriteArtists();
 
   return (
-    <View className="flex-1 bg-[#F5F5F6]" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-page" style={{ paddingTop: insets.top }}>
       {favorites.isPending ? (
         <View className="flex-1 items-center justify-center">
           <Text className="text-sm text-[#8B8B93]">아티스트 불러오는 중...</Text>

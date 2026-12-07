@@ -26,7 +26,7 @@ export default function UsedAlbumsScreen() {
   const query = useUsedAlbums({ page: 0, size: 50, mediaType, genre });
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
+    <View className="flex-1 bg-page">
       <BackHeader title="중고 거래 음반" />
       <RecordGrid
         items={(query.data?.items ?? []).map(toRecordItem)}

@@ -81,7 +81,7 @@ export default function MyPageScreen() {
 
   if (me.isPending || stats.isPending) {
     return (
-      <View className="flex-1 bg-[#F5F5F5] px-4 pt-2">
+      <View className="flex-1 bg-page px-4 pt-2">
         <View className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
           <Text className="text-sm text-gray-500">마이페이지 정보를 불러오는 중...</Text>
         </View>
@@ -91,7 +91,7 @@ export default function MyPageScreen() {
 
   if (me.isError || stats.isError) {
     return (
-      <View className="flex-1 bg-[#F5F5F5] px-4 pt-2">
+      <View className="flex-1 bg-page px-4 pt-2">
         <View className="rounded-2xl border border-red-200 bg-white p-4 shadow-sm">
           <Text className="text-sm text-red-600">마이페이지 정보를 불러오지 못했습니다.</Text>
         </View>
@@ -101,7 +101,7 @@ export default function MyPageScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-[#F5F5F5]"
+      className="flex-1 bg-page"
       contentContainerClassName="px-4 pb-10 pt-2"
       showsVerticalScrollIndicator={false}>
       <View className="mb-3 flex-row items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">

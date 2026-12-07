@@ -4,6 +4,8 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import SearchIcon from '@/assets/icons/search.svg';
 import { useArtists, useUpdateFavoriteArtists } from '@/hooks/artists';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { CheckIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 type Props = {
   initialSelectedIds: number[];
@@ -100,8 +102,8 @@ const FavoriteArtistPicker = ({
                       {artist.initial}
                     </Text>
                     {selected ? (
-                      <View className="absolute -bottom-0.5 -right-0.5 h-5 w-5 items-center justify-center rounded-full bg-[#2F80FF]">
-                        <Text className="text-[12px] text-white">✓</Text>
+                      <View className="absolute -bottom-0.5 -right-0.5 h-5 w-5 items-center justify-center rounded-full border-2 border-page bg-info">
+                        <CheckIcon size={10} color={colors.white} strokeWidth={3} />
                       </View>
                     ) : null}
                   </View>

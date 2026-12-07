@@ -88,7 +88,7 @@ export default function CollectionDetailScreen() {
   const actionDisabled = !item || detail.isPending;
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
+    <View className="flex-1 bg-page">
       <View className="border-b border-gray-200 bg-white" style={{ paddingTop: insets.top }}>
         <View className="h-14 flex-row items-center justify-between px-4">
           <BackButton onPress={goBack} />
@@ -145,7 +145,7 @@ export default function CollectionDetailScreen() {
 
             <View className="rounded-2xl border border-gray-200 bg-white p-4">
               <Text className="text-xs text-gray-500">현재 추정 시세</Text>
-              <Text className="mt-1 text-3xl font-extrabold text-[#2B5FFF]">
+              <Text className="mt-1 text-3xl font-extrabold text-info">
                 {formatWon(item.currentEstimatedPrice ?? item.album.listPrice)}
               </Text>
               {priceDiff ? (

@@ -1,7 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, SectionList, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   albumIdFromNotification,
@@ -16,13 +15,12 @@ import {
   useReadNotification,
 } from '@/hooks/notifications';
 import { useGoBack } from '@/lib/navigation';
-import BackButton from '@/components/common/BackButton';
+import PageHeader, { HeaderAction } from '@/components/common/PageHeader';
 
 /** 알림 목록 (피그마 N1). 헤더 종 아이콘에서 들어온다. */
 export default function NotificationsScreen() {
   const router = useRouter();
   const goBack = useGoBack();
-  const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<NotificationType | undefined>(undefined);
 
   const notifications = useNotifications(filter);
@@ -53,15 +51,11 @@ export default function NotificationsScreen() {
       : '새 알림이 없어요.';
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
-      <View className="bg-white" style={{ paddingTop: insets.top }}>
-        <View className="flex-row items-center gap-3 px-4 py-3">
-          <BackButton onPress={goBack} />
-          <Text className="flex-1 text-2xl font-bold text-gray-900">알림</Text>
-          <Pressable accessibilityLabel="모두 읽음" onPress={() => readAll.mutate()}>
-            <Text className="text-sm text-gray-500">모두 읽음</Text>
-          </Pressable>
-        </View>
+    <View className="flex-1 bg-page">
+      <PageHeader
+        title="알림"
+        onBack={goBack}
+        right={<HeaderAction onPress={() => readAll.mutate()}>모두 읽음</HeaderAction>}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -72,7 +66,7 @@ export default function NotificationsScreen() {
               <Pressable
                 key={label}
                 onPress={() => setFilter(type)}
-                className={`rounded-full px-4 py-1.5 ${active ? 'bg-[#ED732E]' : 'bg-gray-100'}`}>
+                className={`rounded-full px-4 py-1.5 ${active ? 'bg-brand' : 'bg-gray-100'}`}>
                 <Text className={`text-sm ${active ? 'font-bold text-white' : 'text-gray-700'}`}>
                   {label}
                 </Text>
@@ -80,7 +74,7 @@ export default function NotificationsScreen() {
             );
           })}
         </ScrollView>
-      </View>
+      </PageHeader>
 
       <SectionList
         sections={sections}

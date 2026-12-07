@@ -2,6 +2,8 @@ import { Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import type { PortfolioGenre } from '@/apis/portfolio/portfolio';
+import { PieIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 type Props = {
   genres: PortfolioGenre[];
@@ -40,7 +42,10 @@ const chartColors = [
 const getGenreLabel = (genre: string) => genreLabels[genre] ?? genre.replaceAll('_', ' ');
 
 const SectionTitle = () => (
-  <Text className="text-lg font-extrabold text-[#1F2937]">◔ 장르별 분포</Text>
+  <View className="flex-row items-center gap-1.5">
+    <PieIcon size={18} color={colors.muted} />
+    <Text className="text-lg font-extrabold text-[#1F2937]">장르별 분포</Text>
+  </View>
 );
 
 /** 장르별 보유 음반 도넛 차트 (웹 PortfolioGenreChart 대응) */

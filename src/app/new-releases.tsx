@@ -25,7 +25,7 @@ export default function NewReleasesScreen() {
   const query = useNewReleases({ page: 0, size: 50, mediaType, genre });
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
+    <View className="flex-1 bg-page">
       <BackHeader title="새로 나온 음반" />
       <RecordGrid
         items={(query.data?.items ?? []).map(toRecordItem)}

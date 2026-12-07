@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import BackHeader from '@/components/common/BackHeader';
+import PageHeader from '@/components/common/PageHeader';
 import FavoriteArtistPicker from '@/components/recommand/FavoriteArtistPicker';
 import { useFavoriteArtists } from '@/hooks/artists';
 import { useGoBack } from '@/lib/navigation';
@@ -11,8 +11,8 @@ export default function RecommandScreen() {
   const favorites = useFavoriteArtists();
 
   return (
-    <View className="flex-1 bg-[#F5F5F6]">
-      <BackHeader title="관심 아티스트 관리" fallback="/my-page" />
+    <View className="flex-1 bg-page">
+      <PageHeader title="관심 아티스트 관리" fallback="/my-page" />
       {favorites.isPending ? (
         <View className="flex-1 items-center justify-center">
           <Text className="text-sm text-[#8B8B93]">아티스트 불러오는 중...</Text>

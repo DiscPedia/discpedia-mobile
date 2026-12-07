@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Text, View } from 'react-native';
 
 import { formatWon } from './format';
+import { TrendDownIcon, TrendUpIcon } from '@/components/common/icons';
 
 type Props = {
   totalValue: number;
@@ -25,7 +26,7 @@ const PortfolioSummaryCard = ({ totalValue, changeAmount, changeRate }: Props) =
   const rateText =
     changeRate === null
       ? '—'
-      : `${badgeIsUp ? '↗ +' : badgeIsDown ? '↘ -' : ''}${Math.abs(changeRate).toFixed(1)}%`;
+      : `${badgeIsUp ? '+' : badgeIsDown ? '-' : ''}${Math.abs(changeRate).toFixed(1)}%`;
 
   return (
     <LinearGradient
@@ -46,16 +47,19 @@ const PortfolioSummaryCard = ({ totalValue, changeAmount, changeRate }: Props) =
             전월 대비 가치 변화 {changeText}
           </Text>
         </View>
-        <Text
-          className={`mt-1 overflow-hidden rounded-full px-2.5 py-1 text-xs font-bold ${
-            badgeIsUp
-              ? 'bg-[#EFFCF4] text-[#16A34A]'
-              : badgeIsDown
-                ? 'bg-[#FFF1F2] text-[#E11D48]'
-                : 'bg-gray-100 text-gray-500'
+        <View
+          className={`mt-1 flex-row items-center gap-1 rounded-full px-2.5 py-1 ${
+            badgeIsUp ? 'bg-[#EFFCF4]' : badgeIsDown ? 'bg-[#FFF1F2]' : 'bg-gray-100'
           }`}>
-          {rateText}
-        </Text>
+          {badgeIsUp ? <TrendUpIcon size={12} color="#16A34A" strokeWidth={2.5} /> : null}
+          {badgeIsDown ? <TrendDownIcon size={12} color="#E11D48" strokeWidth={2.5} /> : null}
+          <Text
+            className={`text-xs font-bold ${
+              badgeIsUp ? 'text-[#16A34A]' : badgeIsDown ? 'text-[#E11D48]' : 'text-gray-500'
+            }`}>
+            {rateText}
+          </Text>
+        </View>
       </View>
     </LinearGradient>
   );

@@ -37,7 +37,7 @@ export default function OAuthCallbackScreen() {
   }, [provider, code, state, router]);
 
   return (
-    <View className="flex-1 items-center justify-center gap-3 bg-[#f5f5f5]">
+    <View className="flex-1 items-center justify-center gap-3 bg-page">
       <ActivityIndicator color="#000000" />
       <Text className="text-sm text-gray-500">로그인 처리 중...</Text>
     </View>

@@ -15,7 +15,7 @@ type Props = {
 
 const SKELETON_COUNT = 8;
 
-/** 웹의 `grid grid-cols-2 gap-6` 목록 대응. 목록이 길어 FlatList로 그린다. */
+/** 웹의 `grid grid-cols-2 gap-4` 목록 대응. 목록이 길어 FlatList로 그린다. */
 const RecordGrid = ({
   items,
   isPending,
@@ -31,8 +31,8 @@ const RecordGrid = ({
         keyExtractor={(index) => `skeleton-${index}`}
         numColumns={2}
         ListHeaderComponent={ListHeaderComponent}
-        columnWrapperClassName="gap-6"
-        contentContainerClassName="gap-6 px-4 pb-10 pt-4"
+        columnWrapperClassName="gap-4"
+        contentContainerClassName="gap-4 px-4 pb-10 pt-4"
         showsVerticalScrollIndicator={false}
         renderItem={() => (
           <View className="h-[250px] flex-1 rounded-3xl border border-gray-100 bg-white" />
@@ -52,8 +52,8 @@ const RecordGrid = ({
           <Text className="text-sm text-gray-500">{isError ? errorText : emptyText}</Text>
         </View>
       }
-      columnWrapperClassName="gap-6"
-      contentContainerClassName="gap-6 px-4 pb-10 pt-4"
+      columnWrapperClassName="gap-4"
+      contentContainerClassName="gap-4 px-4 pb-10 pt-4"
       showsVerticalScrollIndicator={false}
       renderItem={({ item }) => (
         <View className="flex-1">

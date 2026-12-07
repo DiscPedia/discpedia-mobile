@@ -4,7 +4,7 @@ import { Alert, FlatList, Pressable, Text, View } from 'react-native';
 import type { MyReviewItem } from '@/apis/mypage/myreview';
 import TrashCanIcon from '@/assets/icons/trashCan.svg';
 import WriteIcon from '@/assets/icons/write.svg';
-import BackHeader from '@/components/common/BackHeader';
+import PageHeader from '@/components/common/PageHeader';
 import { StarRow } from '@/components/common/StarRow';
 import { Image } from '@/components/ui/image';
 import { useDeleteMyReview, useMyReviews } from '@/hooks/my-reviews';
@@ -43,8 +43,8 @@ export default function MyReviewScreen() {
       : '작성한 리뷰가 없습니다.';
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
-      <BackHeader title="내 리뷰 모아보기" fallback="/my-page" />
+    <View className="flex-1 bg-page">
+      <PageHeader title="내 리뷰 모아보기" fallback="/my-page" />
       <FlatList
         data={reviews.data?.items ?? []}
         keyExtractor={(item) => String(item.reviewId)}

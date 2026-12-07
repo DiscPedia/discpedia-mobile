@@ -1,7 +1,9 @@
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AI_MESSAGE_MAX_LENGTH } from '@/apis/ai/chat';
+import { ArrowUpIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 type Props = {
   value: string;
@@ -36,7 +38,7 @@ const AiChatInput = ({ value, isSending, onChange, onSend }: Props) => {
         className={`h-12 w-12 items-center justify-center rounded-full ${
           canSend ? 'bg-black' : 'bg-[#C9CDD4]'
         }`}>
-        <Text className="text-xl text-white">↑</Text>
+        <ArrowUpIcon color={colors.white} />
       </Pressable>
     </View>
   );

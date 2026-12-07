@@ -40,7 +40,7 @@ const NotificationCard = ({ item, onPress }: Props) => {
             <Text className={`text-[11px] font-bold ${meta.badgeText}`}>{meta.label}</Text>
           </View>
           <Text className="text-xs text-gray-400">{formatTimeAgo(item.createdAt)}</Text>
-          {!item.read && <View className="ml-auto h-2 w-2 rounded-full bg-[#ED732E]" />}
+          {!item.read && <View className="ml-auto h-2 w-2 rounded-full bg-brand" />}
         </View>
         <Text className="mt-1.5 text-[15px] font-bold text-gray-900">{item.title}</Text>
         <Text className="mt-1 text-[13px] leading-5 text-gray-600">{item.body}</Text>

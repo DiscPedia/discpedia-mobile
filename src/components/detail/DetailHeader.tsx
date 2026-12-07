@@ -1,6 +1,8 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '@/components/common/BackButton';
+import { ExternalLinkIcon, HeartIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 type Props = {
   onBack: () => void;
@@ -32,15 +34,13 @@ const DetailHeader = ({
           disabled={likeDisabled}
           onPress={onToggleLike}
           className="h-9 w-9 items-center justify-center rounded-full border border-black/5 bg-white shadow-sm">
-          <Text className={`text-xl leading-6 ${liked ? 'text-red-500' : 'text-gray-900'}`}>
-            {liked ? '♥' : '♡'}
-          </Text>
+          <HeartIcon filled={liked} color={liked ? colors.danger : colors.ink} />
         </Pressable>
         <Pressable
           accessibilityLabel="상품 페이지 열기"
           onPress={onOpenProduct}
           className="h-9 w-9 items-center justify-center rounded-full border border-black/5 bg-white shadow-sm">
-          <Text className="text-lg">↗</Text>
+          <ExternalLinkIcon />
         </Pressable>
       </View>
     </View>

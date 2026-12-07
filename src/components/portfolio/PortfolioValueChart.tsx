@@ -4,13 +4,18 @@ import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-sv
 import type { PortfolioValuePoint } from '@/apis/portfolio/portfolio';
 
 import { formatCompactWon, formatMonth } from './format';
+import { TrendUpIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 type Props = {
   values: PortfolioValuePoint[];
 };
 
 const SectionTitle = () => (
-  <Text className="text-lg font-extrabold text-[#1F2937]">〽 가치 추이</Text>
+  <View className="flex-row items-center gap-1.5">
+    <TrendUpIcon size={18} color={colors.muted} />
+    <Text className="text-lg font-extrabold text-[#1F2937]">가치 추이</Text>
+  </View>
 );
 
 /** 월별 가치 꺾은선 그래프 (웹 PortfolioValueChart 대응) */
@@ -77,7 +82,7 @@ const PortfolioValueChart = ({ values }: Props) => {
             <Polyline
               fill="none"
               points={points.map((point) => `${point.x},${point.y}`).join(' ')}
-              stroke="#FF6818"
+              stroke="#ED732E"
               strokeWidth={3}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -90,7 +95,7 @@ const PortfolioValueChart = ({ values }: Props) => {
                 cy={point.y}
                 r={4}
                 fill="white"
-                stroke="#FF6818"
+                stroke="#ED732E"
                 strokeWidth={2.5}
               />
               <SvgText x={point.x} y={201} textAnchor="middle" fill="#98A1B0" fontSize={11}>

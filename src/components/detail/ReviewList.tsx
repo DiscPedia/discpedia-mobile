@@ -1,6 +1,8 @@
 import { Pressable, Text, View } from 'react-native';
 
 import type { ReviewItem, ReviewSort } from '@/apis/review';
+import { HeartIcon, StarIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 type Props = {
   items: ReviewItem[];
@@ -94,22 +96,36 @@ const ReviewList = ({
                       {item.writer.nickname}
                     </Text>
                   </View>
-                  <Text className="text-xs text-yellow-500">★ {item.rating}</Text>
+                  <View className="flex-row items-center gap-1">
+                    <StarIcon size={14} />
+                    <Text className="text-xs font-semibold text-gray-700">{item.rating}</Text>
+                  </View>
                 </View>
 
-                <Text className="mt-2 text-xs leading-relaxed text-gray-600">{item.content}</Text>
+                <Text className="mt-2 text-[13px] leading-relaxed text-gray-700">
+                  {item.content}
+                </Text>
 
                 <View className="mt-3 flex-row items-center justify-between">
-                  <Text className="text-xs text-gray-400">{formatDate(item.createdAt)}</Text>
+                  <Text className="text-xs text-gray-500">{formatDate(item.createdAt)}</Text>
                   <View className="flex-row items-center gap-3">
                     <Pressable
+                      accessibilityRole="button"
                       accessibilityLabel={item.likedByMe ? '좋아요 취소' : '좋아요'}
-                      onPress={() => onToggleLike?.(item)}>
+                      accessibilityState={{ selected: item.likedByMe }}
+                      hitSlop={8}
+                      onPress={() => onToggleLike?.(item)}
+                      className="flex-row items-center gap-1">
+                      <HeartIcon
+                        size={14}
+                        filled={item.likedByMe}
+                        color={item.likedByMe ? colors.danger : colors.muted}
+                      />
                       <Text
                         className={`text-xs font-medium ${
-                          item.likedByMe ? 'text-red-500' : 'text-gray-400'
+                          item.likedByMe ? 'text-red-500' : 'text-gray-500'
                         }`}>
-                        {item.likedByMe ? '♥' : '♡'} {item.likeCount}
+                        {item.likeCount}
                       </Text>
                     </Pressable>
                     {!isMine && onReport ? (
@@ -118,7 +134,7 @@ const ReviewList = ({
                         accessibilityLabel={`${item.writer.nickname}님의 리뷰 신고`}
                         hitSlop={6}
                         onPress={() => onReport(item)}>
-                        <Text className="text-xs font-medium text-gray-400">신고</Text>
+                        <Text className="text-xs font-medium text-gray-500">신고</Text>
                       </Pressable>
                     ) : null}
                     {isMine ? (

@@ -13,7 +13,7 @@ const NOTIFICATION_META: Record<NotificationType, NotificationMeta> = {
   ARTIST_NEW_RELEASE: {
     label: '신보',
     badge: 'bg-blue-50',
-    badgeText: 'text-blue-600',
+    badgeText: 'text-info',
     iconBg: 'bg-blue-50',
     icon: '♪',
   },

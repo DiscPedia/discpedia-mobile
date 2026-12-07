@@ -5,6 +5,7 @@ import type { RecordItem } from '@/components/common/Record';
 import RecordGrid from '@/components/common/RecordGrid';
 import { useNewReleases, useSearchAlbums } from '@/hooks/albums';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { SearchIcon } from '@/components/common/icons';
 
 type AlbumLike = {
   aladinItemId: number;
@@ -38,7 +39,7 @@ export default function SearchScreen() {
   const items = (isSearching ? search.data?.items : newReleases.data?.items) ?? [];
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
+    <View className="flex-1 bg-page">
       <RecordGrid
         items={items.map((item) => toRecordItem(item, isSearching ? undefined : 'NEW'))}
         isPending={source.isPending}
@@ -50,17 +51,18 @@ export default function SearchScreen() {
         ListHeaderComponent={
           <View className="gap-6 pb-6">
             <View className="flex-row items-center gap-3 rounded-full border border-gray-100 bg-white px-4 py-3 shadow-sm">
-              <View className="h-5 w-5 rounded-full border-2 border-gray-300" />
+              <SearchIcon color="#99A1AF" />
               <TextInput
                 value={keyword}
                 onChangeText={setKeyword}
                 placeholder="아티스트, 앨범명, 장르 검색"
-                placeholderTextColor="#9ca3af"
+                placeholderTextColor="#6b7280"
                 returnKeyType="search"
-                className="flex-1 text-sm text-gray-700"
+                accessibilityLabel="음반 검색"
+                className="flex-1 text-sm text-gray-900"
               />
             </View>
-            <Text className="pl-3 text-2xl font-bold text-gray-900">
+            <Text className="text-xl font-bold text-gray-900">
               {isSearching ? '검색 결과' : '새로 나온 음반'}
             </Text>
           </View>

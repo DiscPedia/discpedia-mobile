@@ -17,7 +17,7 @@ const Header = () => {
       <View className="h-16 w-full flex-row items-center justify-between px-4">
         <Pressable onPress={() => router.navigate('/')}>
           <Text className="font-raleway text-[38px] tracking-tight">
-            <Text className="text-[#FFD700]">Disc</Text>
+            <Text className="text-[#FFDC39]">Disc</Text>
             <Text className="text-[#111111]">Pedia</Text>
           </Text>
         </Pressable>
@@ -34,7 +34,7 @@ const Header = () => {
             className="h-11 w-11 items-center justify-center rounded-full">
             <AlarmIcon width={40} height={40} />
             {hasUnread && (
-              <View className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ED732E]" />
+              <View className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand" />
             )}
           </Pressable>
         </View>

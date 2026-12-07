@@ -2,8 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, Text } from 'react-native';
 
 import {
   AI_MESSAGE_MAX_LENGTH,
@@ -18,7 +17,7 @@ import AiChatInput from '@/components/ai/AiChatInput';
 import AiChatMessages, { type AiChatMessage } from '@/components/ai/AiChatMessages';
 import { aiChatKeys } from '@/hooks/ai';
 import { useGoBack } from '@/lib/navigation';
-import BackButton from '@/components/common/BackButton';
+import PageHeader, { HeaderAction } from '@/components/common/PageHeader';
 
 const welcomeMessage: AiChatMessage = {
   id: 'welcome',
@@ -67,7 +66,6 @@ const sendWithRetry = async (conversationId: string, clientMessageId: string, te
 export default function AiChatScreen() {
   const router = useRouter();
   const goBack = useGoBack();
-  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{
     initialMessage?: string;
@@ -187,30 +185,21 @@ export default function AiChatScreen() {
 
   return (
     // Android는 edge-to-edge라 창이 키보드에 맞춰 줄지 않는다 — 두 플랫폼 모두 padding (Expo 키보드 가이드).
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#F5F5F6' }}>
-      <View className="border-b border-black/5 bg-white" style={{ paddingTop: insets.top }}>
-        <View className="h-[68px] flex-row items-center justify-between px-4">
-          <BackButton onPress={goBack} />
-          <Text className="text-lg font-extrabold text-[#151923]">AI에게 물어보기</Text>
-          <View className="flex-row items-center gap-3">
-            <Pressable
-              accessibilityLabel="대화 목록"
-              onPress={() => router.push('/ai-chats')}
-              disabled={busy}>
-              <Text
-                className={`text-sm font-semibold ${busy ? 'text-[#B6BAC1]' : 'text-[#5B6270]'}`}>
-                목록
-              </Text>
-            </Pressable>
-            <Pressable onPress={startNewConversation} disabled={busy}>
-              <Text
-                className={`text-sm font-semibold ${busy ? 'text-[#B6BAC1]' : 'text-[#F26D2B]'}`}>
-                새 대화
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#F5F5F5' }}>
+      <PageHeader
+        title="AI에게 물어보기"
+        onBack={goBack}
+        right={
+          <>
+            <HeaderAction onPress={() => router.push('/ai-chats')} disabled={busy}>
+              목록
+            </HeaderAction>
+            <HeaderAction onPress={startNewConversation} disabled={busy} tone="primary">
+              새 대화
+            </HeaderAction>
+          </>
+        }
+      />
 
       {isLoadingHistory ? (
         <Text className="flex-1 px-4 py-5 text-center text-sm text-[#9BA1AA]">
