@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { logout } from '@/apis/auth/auth';
+import { deleteAccount, logout } from '@/apis/auth/auth';
 import CollectionIcon from '@/assets/icons/collection.svg';
 import DefaultProfileIcon from '@/assets/icons/defaultProfile.svg';
 import LikeIcon from '@/assets/icons/like.svg';
@@ -35,6 +36,23 @@ export default function MyPageScreen() {
     const ok = await confirm('로그아웃 하시겠습니까?');
     if (!ok) return;
     await logout();
+  };
+
+  const [deleting, setDeleting] = useState(false);
+  const handleDeleteAccount = async () => {
+    const ok = await confirm(
+      '회원 탈퇴하시겠습니까?',
+      '리뷰, 컬렉션, 관심 아티스트, AI 대화 등 모든 데이터가 즉시 삭제되며 되돌릴 수 없습니다.',
+    );
+    if (!ok || deleting) return;
+    try {
+      setDeleting(true);
+      await deleteAccount();
+    } catch (error) {
+      console.error('회원 탈퇴 실패', error);
+      Alert.alert('회원 탈퇴 실패', '잠시 후 다시 시도해 주세요.');
+      setDeleting(false);
+    }
   };
 
   const statItems = [
@@ -126,6 +144,17 @@ export default function MyPageScreen() {
           </Pressable>
         ))}
       </View>
+
+      <Pressable
+        onPress={handleDeleteAccount}
+        disabled={deleting}
+        accessibilityRole="button"
+        className="mt-6 self-center px-3 py-2"
+        style={{ opacity: deleting ? 0.5 : 1 }}>
+        <Text className="text-xs text-gray-400 underline">
+          {deleting ? '탈퇴 처리 중...' : '회원 탈퇴'}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
