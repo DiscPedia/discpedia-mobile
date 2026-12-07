@@ -112,7 +112,7 @@ export default function DetailScreen() {
           if (status === 404) {
             setReportTarget(null);
             Alert.alert('알림', '이미 삭제된 리뷰예요.');
-          } else if (status === 400) {
+          } else if (error instanceof ApiError && error.errorCode === 'CANNOT_REPORT_OWN_REVIEW') {
             Alert.alert('알림', '내 리뷰는 신고할 수 없어요.');
           } else {
             Alert.alert('실패', '신고에 실패했습니다. 잠시 후 다시 시도해 주세요.');
