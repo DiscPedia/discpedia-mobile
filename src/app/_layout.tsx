@@ -24,6 +24,7 @@ export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
   const hydrated = useAuthStore((s) => s.hydrated);
   const isLoggedIn = useAuthStore((s) => s.accessToken !== null);
+  const needsOnboarding = useAuthStore((s) => s.needsOnboarding);
   const [fontsLoaded] = useFonts({ Raleway_300Light });
   const ready = hydrated && fontsLoaded;
 
@@ -43,13 +44,18 @@ export default function RootLayout() {
   // 토큰·폰트가 준비되기 전에는 스플래시를 유지한다.
   if (!ready) return null;
 
-  // 웹의 ProtectedRoute 대응. 새 화면은 반드시 둘 중 한 블록 안에 등록한다
+  // 웹의 ProtectedRoute 대응. 새 화면은 반드시 아래 블록 중 하나에 등록한다
   // (Stack에 등록하지 않은 라우트는 guard 없이 열린다).
+  // 첫 가입 직후에는 온보딩만 열려 있어 로그인하면 그리로 가고, 저장하면 온보딩이 닫히며
+  // 첫 화면(탭)으로 간다. 기존 가입자는 온보딩 없이 바로 탭으로 간다.
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={isLoggedIn}>
+        <Stack.Protected guard={isLoggedIn && needsOnboarding}>
+          <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={isLoggedIn && !needsOnboarding}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="detail/[id]" />
           <Stack.Screen name="new-releases" />

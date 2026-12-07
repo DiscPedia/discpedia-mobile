@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -10,11 +11,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import BackArrowIcon from '@/assets/icons/backArrow.svg';
 import { StarRatingInput } from '@/components/common/StarRatingInput';
 import { Image } from '@/components/ui/image';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
 import { useGoBack } from '@/lib/navigation';
+import BackButton from '@/components/common/BackButton';
 
 type FormAlbum = {
   title?: string;
@@ -36,6 +37,8 @@ type Props = {
   initialContent?: string;
   isSubmitting: boolean;
   onSubmit: (values: { rating: number; content: string }) => void;
+  /** 이전 화면 없이 바로 들어왔을 때 뒤로 가기로 갈 곳 */
+  backFallback?: Href;
 };
 
 /** 리뷰 작성·수정이 같은 화면 구조라 폼을 공유한다. */
@@ -51,8 +54,9 @@ const ReviewForm = ({
   initialContent = '',
   isSubmitting,
   onSubmit,
+  backFallback,
 }: Props) => {
-  const goBack = useGoBack();
+  const goBack = useGoBack(backFallback);
   const insets = useSafeAreaInsets();
   const [rating, setRating] = useState(initialRating);
   const [content, setContent] = useState(initialContent);
@@ -65,9 +69,7 @@ const ReviewForm = ({
       className="flex-1 bg-white"
       style={{ paddingTop: insets.top }}>
       <View className="h-14 flex-row items-center justify-between border-b border-gray-100 px-4">
-        <Pressable accessibilityLabel="뒤로 가기" onPress={() => goBack()} className="p-1">
-          <BackArrowIcon width={24} height={24} />
-        </Pressable>
+        <BackButton onPress={goBack} />
         <Text className="text-base font-semibold text-gray-900">{title}</Text>
         <Pressable
           disabled={!canSubmit}

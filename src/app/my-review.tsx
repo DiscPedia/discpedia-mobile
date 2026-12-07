@@ -44,7 +44,7 @@ export default function MyReviewScreen() {
 
   return (
     <View className="flex-1 bg-[#F5F5F5]">
-      <BackHeader title="내 리뷰 모아보기" />
+      <BackHeader title="내 리뷰 모아보기" fallback="/my-page" />
       <FlatList
         data={reviews.data?.items ?? []}
         keyExtractor={(item) => String(item.reviewId)}

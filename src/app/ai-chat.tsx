@@ -18,6 +18,7 @@ import AiChatInput from '@/components/ai/AiChatInput';
 import AiChatMessages, { type AiChatMessage } from '@/components/ai/AiChatMessages';
 import { aiChatKeys } from '@/hooks/ai';
 import { useGoBack } from '@/lib/navigation';
+import BackButton from '@/components/common/BackButton';
 
 const welcomeMessage: AiChatMessage = {
   id: 'welcome',
@@ -189,12 +190,7 @@ export default function AiChatScreen() {
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#F5F5F6' }}>
       <View className="border-b border-black/5 bg-white" style={{ paddingTop: insets.top }}>
         <View className="h-[68px] flex-row items-center justify-between px-4">
-          <Pressable
-            accessibilityLabel="뒤로 가기"
-            onPress={() => goBack()}
-            className="h-10 w-10 justify-center">
-            <Text className="text-[28px] font-light text-[#151923]">←</Text>
-          </Pressable>
+          <BackButton onPress={goBack} />
           <Text className="text-lg font-extrabold text-[#151923]">AI에게 물어보기</Text>
           <View className="flex-row items-center gap-3">
             <Pressable

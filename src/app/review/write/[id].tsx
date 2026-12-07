@@ -8,7 +8,8 @@ import { useGoBack } from '@/lib/navigation';
 
 export default function WriteReviewScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const goBack = useGoBack();
+  const detailHref = `/detail/${id}` as const;
+  const goBack = useGoBack(detailHref);
   const aladinItemId = Number(id);
 
   const album = useAlbumDetail(aladinItemId);
@@ -24,6 +25,7 @@ export default function WriteReviewScreen() {
       album={album.data}
       albumLoading={album.isPending}
       isSubmitting={createReview.isPending}
+      backFallback={detailHref}
       onSubmit={(values) =>
         createReview.mutate(values, {
           onSuccess: () => goBack(),
