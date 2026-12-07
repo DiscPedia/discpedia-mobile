@@ -92,6 +92,17 @@ export default function MyReviewScreen() {
               </View>
             </View>
 
+            {item.hidden ? (
+              <View className="mt-3 rounded-xl border border-red-100 bg-red-50 px-3 py-2">
+                <View className="self-start rounded-full bg-red-500 px-2 py-0.5">
+                  <Text className="text-[11px] font-bold text-white">신고된 리뷰</Text>
+                </View>
+                <Text className="mt-1 text-xs leading-relaxed text-red-700">
+                  신고가 쌓여 다른 사용자에게 보이지 않아요. 삭제하면 이 음반에 리뷰를 다시 쓸 수
+                  있어요.
+                </Text>
+              </View>
+            ) : null}
             <View className="mt-3 rounded-xl bg-[#f9f9f9] p-3">
               <View className="mb-2 flex-row items-center gap-3">
                 <StarRow rating={item.rating} />
