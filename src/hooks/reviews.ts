@@ -6,10 +6,12 @@ import {
   deleteReview,
   getAlbumReviews,
   likeReview,
+  reportReview,
   unlikeReview,
   updateReview,
   type CreateReviewRequest,
   type ReviewItem,
+  type ReviewReportReason,
   type ReviewSort,
 } from '@/apis/review';
 import { findMyReviewForAlbum } from '@/apis/mypage/myreview';
@@ -124,3 +126,33 @@ export const useMyReviewForAlbum = (aladinItemId: number) =>
     queryFn: () => findMyReviewForAlbum(aladinItemId),
     enabled: Number.isFinite(aladinItemId),
   });
+
+/**
+ * 리뷰 신고. 서버가 신고한 리뷰를 내 목록에서 빼므로, 캐시에서도 바로 지우고 다시 받아온다.
+ */
+export const useReportReview = (aladinItemId: number) => {
+  const queryClient = useQueryClient();
+  const invalidate = useReviewInvalidation(aladinItemId);
+
+  return useMutation({
+    mutationFn: ({
+      reviewId,
+      reason,
+      detail,
+    }: {
+      reviewId: number;
+      reason: ReviewReportReason;
+      detail?: string;
+    }) => reportReview(reviewId, reason, detail),
+    onSuccess: (_data, { reviewId }) => {
+      queryClient.setQueriesData<PageResponse<ReviewItem>>(
+        { queryKey: reviewKeys.album(aladinItemId) },
+        (page) =>
+          page && Array.isArray(page.items)
+            ? { ...page, items: page.items.filter((item) => item.reviewId !== reviewId) }
+            : page,
+      );
+      invalidate();
+    },
+  });
+};
