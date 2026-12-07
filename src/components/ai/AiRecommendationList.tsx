@@ -4,6 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 import type { AiRecommendationCard } from '@/apis/ai/recommendation';
 import { Image } from '@/components/ui/image';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
+import { ChevronRightIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 type Props = {
   items: AiRecommendationCard[];
@@ -55,10 +57,10 @@ const AiRecommendationList = ({ items, onAlbumPress }: Props) => (
             ) : null}
             <View className="mt-1 flex-row flex-wrap items-center gap-1.5">
               {album.mediaType ? (
-                <Text className="text-xs font-semibold text-[#4667E8]">{album.mediaType}</Text>
+                <Text className="text-xs font-semibold text-info">{album.mediaType}</Text>
               ) : null}
               {salePrice ? (
-                <Text className="text-xs font-semibold text-[#4667E8]">{salePrice}</Text>
+                <Text className="text-xs font-semibold text-info">{salePrice}</Text>
               ) : null}
               {usedPrice ? (
                 <Text className="text-xs font-semibold text-[#2F8F5B]">
@@ -69,13 +71,13 @@ const AiRecommendationList = ({ items, onAlbumPress }: Props) => (
                 </Text>
               ) : null}
               {album.wishlisted ? (
-                <Text className="overflow-hidden rounded-md bg-[#FFF1EC] px-1.5 py-0.5 text-[11px] font-semibold text-[#E2622A]">
+                <Text className="overflow-hidden rounded-md bg-brand-soft px-1.5 py-0.5 text-[11px] font-semibold text-[#E2622A]">
                   위시리스트에 담음
                 </Text>
               ) : null}
             </View>
           </View>
-          <Text className="text-lg text-[#FF6D28]">›</Text>
+          <ChevronRightIcon size={16} color={colors.brand} />
         </Pressable>
       );
     })}

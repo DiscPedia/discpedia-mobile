@@ -11,7 +11,7 @@ type Props = {
 const ProductInfo = ({ status, format, genre, title, artist }: Props) => (
   <View className="-mt-6 rounded-t-3xl bg-white px-5 pb-4 pt-5">
     <View className="flex-row items-center gap-2">
-      <Text className="rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-semibold text-white">
+      <Text className="rounded-full bg-info px-2 py-0.5 text-[10px] font-semibold text-white">
         {status}
       </Text>
       <Text className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-semibold text-gray-700">

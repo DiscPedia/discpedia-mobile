@@ -2,10 +2,11 @@ import '@/global.css';
 
 import { Raleway_300Light, useFonts } from '@expo-google-fonts/raleway';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { type ErrorBoundaryProps, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 
 import PushBanner from '@/components/notification/PushBanner';
 import { usePushNotifications } from '@/hooks/push';
@@ -18,6 +19,29 @@ SplashScreen.preventAutoHideAsync();
 function PushNotifications() {
   usePushNotifications();
   return <PushBanner />;
+}
+
+/** 화면을 그리다 예상치 못한 오류가 났을 때 보여 주는 안내 (웹 ErrorPage 대응). */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    console.error(error);
+    void SplashScreen.hideAsync();
+  }, [error]);
+
+  return (
+    <View className="flex-1 items-center justify-center bg-page px-6">
+      <Text className="text-lg font-bold text-gray-900">화면을 불러오지 못했어요</Text>
+      <Text className="mt-2 text-center text-sm leading-relaxed text-gray-600">
+        잠시 후 다시 시도해 주세요. 문제가 계속되면 앱을 완전히 종료한 뒤 다시 열어 주세요.
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => void retry()}
+        className="mt-6 h-11 w-full max-w-xs items-center justify-center rounded-xl bg-gray-900">
+        <Text className="text-sm font-semibold text-white">다시 시도</Text>
+      </Pressable>
+    </View>
+  );
 }
 
 export default function RootLayout() {

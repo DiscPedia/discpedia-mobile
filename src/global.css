@@ -4,4 +4,20 @@
 @theme {
   /* 웹 로고와 같은 Raleway. expo-font로 로드한 이름을 그대로 쓴다. */
   --font-raleway: 'Raleway_300Light';
+
+  /*
+   * 색 토큰 (웹 src/index.css와 같은 값). 화면에서는 bg-brand, text-info처럼 이 이름으로 쓴다.
+   * 같은 역할의 색을 화면마다 다른 값으로 적지 않는다.
+   */
+  /* 주황: 브랜드·선택 상태·주요 동작(선택된 칩, 토글, 보내기, 새 대화) */
+  --color-brand: #ed732e;
+  /* 옅은 주황 바탕 위 글자 */
+  --color-brand-ink: #b7431d;
+  --color-brand-soft: #fff1ec;
+  /* 파랑: 상태 라벨(NEW·중고), 가격, 링크 */
+  --color-info: #2b5fff;
+  /* 별점 */
+  --color-star: #fbbf24;
+  /* 화면 바탕 */
+  --color-page: #f5f5f5;
 }

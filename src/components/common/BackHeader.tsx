@@ -12,16 +12,16 @@ type Props = {
   fallback?: Href;
 };
 
-/** 탭 밖 화면(전체보기·상세)의 뒤로가기 헤더. 목록과 달리 스크롤되지 않는다. */
+/** 전체보기 목록(새로 나온 음반·중고 거래 음반)의 헤더. 그 밖의 화면은 PageHeader를 쓴다. */
 const BackHeader = ({ title, fallback }: Props) => {
   const goBack = useGoBack(fallback);
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="bg-[#F5F5F5]" style={{ paddingTop: insets.top }}>
+    <View className="bg-page" style={{ paddingTop: insets.top }}>
       <View className="flex-row items-center gap-3 px-4 py-3">
         <BackButton onPress={goBack} />
-        <Text className="text-2xl font-bold text-gray-900">{title}</Text>
+        <Text className="text-xl font-bold text-gray-900">{title}</Text>
       </View>
     </View>
   );

@@ -1,12 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AiConversation } from '@/apis/ai/chat';
 import { useAiConversations, useConversationPreview } from '@/hooks/ai';
 import { useGoBack } from '@/lib/navigation';
-import BackButton from '@/components/common/BackButton';
+import PageHeader, { HeaderAction } from '@/components/common/PageHeader';
 
 /** "방금", "10분 전", "3시간 전", "4일 전", 일주일이 넘으면 "12월 1일" */
 const formatUpdatedAt = (iso: string, now = Date.now()) => {
@@ -51,7 +50,6 @@ const ConversationRow = ({
 export default function AiChatsScreen() {
   const router = useRouter();
   const goBack = useGoBack('/ai-chat');
-  const insets = useSafeAreaInsets();
   const conversations = useAiConversations();
 
   const items = useMemo(
@@ -72,16 +70,16 @@ export default function AiChatsScreen() {
       : '아직 AI와 나눈 대화가 없어요.';
 
   return (
-    <View className="flex-1 bg-[#F5F5F6]">
-      <View className="border-b border-black/5 bg-white" style={{ paddingTop: insets.top }}>
-        <View className="h-[68px] flex-row items-center justify-between px-4">
-          <BackButton onPress={goBack} />
-          <Text className="text-lg font-extrabold text-[#151923]">대화 목록</Text>
-          <Pressable onPress={() => router.push('/ai-chat?new=1')}>
-            <Text className="text-sm font-semibold text-[#F26D2B]">새 대화</Text>
-          </Pressable>
-        </View>
-      </View>
+    <View className="flex-1 bg-page">
+      <PageHeader
+        title="대화 목록"
+        onBack={goBack}
+        right={
+          <HeaderAction onPress={() => router.push('/ai-chat?new=1')} tone="primary">
+            새 대화
+          </HeaderAction>
+        }
+      />
 
       <FlatList
         data={items}

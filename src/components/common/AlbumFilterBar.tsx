@@ -27,22 +27,16 @@ type Props = {
 
 const chipClassName = (active: boolean) =>
   `h-10 shrink-0 items-center justify-center rounded-full border px-5 ${
-    active ? 'border-[#4C6FFF] bg-[#EEF3FF]' : 'border-gray-200 bg-white'
+    active ? 'border-info bg-[#EEF3FF]' : 'border-gray-200 bg-white'
   }`;
 
 const chipTextClassName = (active: boolean) =>
-  `text-sm font-medium ${active ? 'text-[#2B5FFF]' : 'text-gray-700'}`;
+  `text-sm font-medium ${active ? 'text-info' : 'text-gray-700'}`;
 
 const AlbumFilterBar = ({ mediaType, genre, onMediaTypeChange, onGenreChange }: Props) => {
   return (
     <View className="gap-4">
-      <View className="flex-row items-center justify-between">
-        <Text className="text-lg font-bold text-gray-900">추천 필터</Text>
-        <View className="flex-row items-center gap-1">
-          <Text className="text-sm font-medium text-gray-500">▽</Text>
-          <Text className="text-sm font-medium text-gray-500">필터</Text>
-        </View>
-      </View>
+      <Text className="text-lg font-semibold text-gray-900">추천 필터</Text>
 
       <ScrollView
         horizontal

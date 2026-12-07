@@ -26,14 +26,14 @@ type Props = {
 };
 
 const bubbleClass = (message: AiChatMessage) => {
-  if (message.role === 'user') return 'rounded-tr-md bg-[#F3732A]';
-  if (message.isError) return 'rounded-tl-md bg-[#FFF1EC]';
+  if (message.role === 'user') return 'rounded-tr-md bg-brand';
+  if (message.isError) return 'rounded-tl-md bg-brand-soft';
   return 'rounded-tl-md bg-white';
 };
 
 const textClass = (message: AiChatMessage) => {
   if (message.role === 'user') return 'text-white';
-  if (message.isError) return 'text-[#B7431D]';
+  if (message.isError) return 'text-brand-ink';
   return 'text-[#1F2632]';
 };
 

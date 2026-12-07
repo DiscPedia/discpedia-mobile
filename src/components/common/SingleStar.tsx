@@ -1,33 +1,32 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { colors } from '@/constants/colors';
 import type { StarFill } from '@/util/starUtil';
+
+import { StarIcon } from './icons';
 
 type SingleStarProps = {
   fill: StarFill;
-  /** 별 크기를 정하는 텍스트 클래스 */
-  size?: string;
+  /** 별 한 변의 크기(px) */
+  size?: number;
 };
 
 // 반별은 웹과 같은 방식 — 회색 별 위에 노란 별을 반만 겹쳐 보여준다.
-const SingleStar = ({ fill, size = 'text-[17px]' }: SingleStarProps) => {
-  const base = `leading-none ${size}`;
-
-  if (fill === 'full') {
-    return <Text className={`${base} text-amber-400`}>★</Text>;
-  }
+const SingleStar = ({ fill, size = 17 }: SingleStarProps) => {
+  if (fill === 'full') return <StarIcon size={size} />;
 
   if (fill === 'half') {
     return (
-      <View className="relative">
-        <Text className={`${base} text-gray-300`}>★</Text>
-        <View className="absolute left-0 top-0 h-full w-1/2 overflow-hidden">
-          <Text className={`${base} text-amber-400`}>★</Text>
+      <View style={{ width: size, height: size }}>
+        <StarIcon size={size} color={colors.faint} />
+        <View className="absolute left-0 top-0 overflow-hidden" style={{ width: size / 2 }}>
+          <StarIcon size={size} />
         </View>
       </View>
     );
   }
 
-  return <Text className={`${base} text-gray-300`}>★</Text>;
+  return <StarIcon size={size} color={colors.faint} />;
 };
 
 export default SingleStar;

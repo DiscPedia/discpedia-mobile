@@ -1,7 +1,7 @@
 import { Alert, ScrollView, Text, View } from 'react-native';
 
 import type { NotificationToggleKey } from '@/apis/notification/notification';
-import BackHeader from '@/components/common/BackHeader';
+import PageHeader from '@/components/common/PageHeader';
 import PushTokenDebug, { showPushTokenDebug } from '@/components/notification/PushTokenDebug';
 import SettingToggleRow from '@/components/notification/SettingToggleRow';
 import { useNotificationSettings, useUpdateNotificationSettings } from '@/hooks/notifications';
@@ -81,8 +81,8 @@ export default function NotificationSettingsScreen() {
 
   if (!settings.data) {
     return (
-      <View className="flex-1 bg-[#F5F5F5]">
-        <BackHeader title="알림 설정" />
+      <View className="flex-1 bg-page">
+        <PageHeader title="알림 설정" />
         <Text className="px-4 pt-3 text-sm text-gray-500">
           {settings.isError ? '알림 설정을 불러오지 못했습니다.' : '불러오는 중...'}
         </Text>
@@ -99,8 +99,8 @@ export default function NotificationSettingsScreen() {
   const data = settings.data;
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
-      <BackHeader title="알림 설정" />
+    <View className="flex-1 bg-page">
+      <PageHeader title="알림 설정" />
       <ScrollView contentContainerClassName="gap-2 px-4 pb-10 pt-2">
         <View className="overflow-hidden rounded-2xl bg-white">
           <SettingToggleRow

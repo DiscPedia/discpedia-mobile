@@ -30,9 +30,9 @@ const Record = ({ item }: { item: RecordItem }) => {
             className="h-full w-full"
           />
         ) : null}
-        <View className="absolute left-4 right-4 top-4 flex-row items-center justify-between">
+        <View className="absolute left-3 right-3 top-3 flex-row items-center justify-between">
           {item.label ? (
-            <Text className="rounded-full bg-blue-500 px-2 py-0.5 text-[10px] font-semibold text-white">
+            <Text className="rounded-full bg-info px-2 py-0.5 text-[10px] font-semibold text-white">
               {item.label}
             </Text>
           ) : (
@@ -43,18 +43,17 @@ const Record = ({ item }: { item: RecordItem }) => {
           </Text>
         </View>
       </View>
-      <View className="px-4 pb-5 pt-4">
-        <View className="flex-row items-center justify-between gap-2">
-          <Text
-            numberOfLines={1}
-            className="min-w-0 flex-1 text-[18px] font-semibold text-gray-900">
-            {item.title}
+      {/* 제목이 날짜·가격에 밀려 잘리지 않게 한 줄을 통째로 준다 */}
+      <View className="px-4 pb-4 pt-3">
+        <Text numberOfLines={1} className="text-base font-semibold text-gray-900">
+          {item.title}
+        </Text>
+        <View className="mt-1 flex-row items-baseline justify-between gap-2">
+          <Text numberOfLines={1} className="min-w-0 flex-1 text-sm text-gray-500">
+            {item.subtitle}
           </Text>
           <Text className="text-xs text-gray-400">{item.date}</Text>
         </View>
-        <Text numberOfLines={1} className="mt-1 text-sm text-gray-500">
-          {item.subtitle}
-        </Text>
       </View>
     </Pressable>
   );

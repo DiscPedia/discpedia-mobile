@@ -35,7 +35,7 @@ export const StarRatingInput = ({ value, onChange, className = '' }: Props) => {
           onLayout={handleLayout}
           onPress={(event) => handlePress(index, event)}
           className="p-1">
-          <SingleStar fill={fillForIndex(value, index)} size="text-4xl" />
+          <SingleStar fill={fillForIndex(value, index)} size={36} />
         </Pressable>
       ))}
     </View>

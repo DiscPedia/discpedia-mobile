@@ -137,7 +137,7 @@ export default function DetailScreen() {
     const status = album.error instanceof ApiError ? album.error.status : undefined;
 
     return (
-      <View className="flex-1 bg-[#F5F5F5]">
+      <View className="flex-1 bg-page">
         <DetailHeader onBack={() => goBack()} />
         <View className="items-center px-5 pt-20">
           <Text className="text-center text-sm text-gray-500">
@@ -163,7 +163,7 @@ export default function DetailScreen() {
 
   if (album.isPending) {
     return (
-      <View className="flex-1 bg-[#F5F5F5]">
+      <View className="flex-1 bg-page">
         <View className="h-[280px] bg-[#E4DCF3]" />
         <View className="-mt-6 rounded-t-3xl bg-white px-5 pt-5">
           <View className="h-4 w-32 rounded bg-gray-100" />
@@ -179,7 +179,7 @@ export default function DetailScreen() {
   const summary = data.reviewSummary;
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
+    <View className="flex-1 bg-page">
       <ScrollView showsVerticalScrollIndicator={false}>
         <AlbumHero coverAlt={data.title} coverImageUrl={data.coverImageUrl} />
         <ProductInfo

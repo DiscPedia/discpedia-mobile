@@ -133,7 +133,7 @@ export default function AddCollectionScreen() {
     const loading = isEdit ? editItem.isPending : album.isPending;
 
     return (
-      <View className="flex-1 bg-[#F5F5F5]">
+      <View className="flex-1 bg-page">
         <AddCollectionHeader title={title} onBack={() => goBack()} />
         <Text className="mt-8 px-5 text-center text-sm text-gray-500">
           {loading ? '음반 정보를 불러오는 중...' : '음반 정보를 불러올 수 없습니다.'}
@@ -143,7 +143,7 @@ export default function AddCollectionScreen() {
   }
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
+    <View className="flex-1 bg-page">
       <AddCollectionHeader title={title} onBack={() => goBack()} />
       <CollectionForm
         key={item?.collectionItemId ?? 'new'}

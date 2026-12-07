@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import BackHeader from '@/components/common/BackHeader';
+import PageHeader from '@/components/common/PageHeader';
 import PortfolioGenreChart from '@/components/portfolio/PortfolioGenreChart';
 import PortfolioSummaryCard from '@/components/portfolio/PortfolioSummaryCard';
 import PortfolioValuationNotice from '@/components/portfolio/PortfolioValuationNotice';
@@ -18,8 +18,8 @@ export default function PortfolioScreen() {
   const report = portfolio.data;
 
   return (
-    <View className="flex-1 bg-[#F7F7F8]">
-      <BackHeader title="포트폴리오" fallback="/my-page" />
+    <View className="flex-1 bg-page">
+      <PageHeader title="포트폴리오 리포트" fallback="/my-page" />
       <ScrollView contentContainerClassName="gap-7 px-5 pb-10 pt-5">
         {portfolio.isPending ? (
           <View className="gap-6">
@@ -56,7 +56,7 @@ export default function PortfolioScreen() {
             </Text>
             <Pressable
               onPress={() => router.navigate('/collection')}
-              className="mt-6 rounded-full bg-[#FF6818] px-5 py-2.5">
+              className="mt-6 rounded-full bg-brand px-5 py-2.5">
               <Text className="text-sm font-bold text-white">내 컬렉션 보기</Text>
             </Pressable>
           </View>

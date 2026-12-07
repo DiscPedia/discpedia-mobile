@@ -47,7 +47,7 @@ const PushBanner = () => {
         onPress={open}
         className="flex-row items-center gap-3 rounded-2xl border border-black/5 bg-white px-4 py-3 shadow-lg">
         <View className="h-9 w-9 items-center justify-center rounded-full bg-[#FDEDE3]">
-          <Text className="text-base font-bold text-[#ED732E]">♪</Text>
+          <Text className="text-base font-bold text-brand">♪</Text>
         </View>
         <View className="flex-1">
           <Text numberOfLines={1} className="text-[14px] font-bold text-gray-900">

@@ -12,6 +12,8 @@ import {
   useWeeklyRecommendations,
 } from '@/hooks/ai';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
+import { ArrowRightIcon, CloseIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 type Props = {
   onOpen: (initialMessage?: string) => void;
@@ -65,7 +67,7 @@ const AlbumTile = ({
       accessibilityLabel={`${album.title} 추천 숨기기`}
       hitSlop={8}
       className="absolute right-1 top-1 h-6 w-6 items-center justify-center rounded-full bg-black/45">
-      <Text className="text-xs text-white">×</Text>
+      <CloseIcon size={12} color={colors.white} />
     </Pressable>
   </View>
 );
@@ -159,7 +161,7 @@ const AiRecommendationCard = ({ onOpen, onAlbumPress }: Props) => {
       ) : null}
 
       {error && !refreshing ? (
-        <Text className="mt-3 text-xs text-[#B7431D]">{aiErrorMessage(error)}</Text>
+        <Text className="mt-3 text-xs text-brand-ink">{aiErrorMessage(error)}</Text>
       ) : null}
 
       {needsAnalysis && !refreshing ? (
@@ -188,7 +190,7 @@ const AiRecommendationCard = ({ onOpen, onAlbumPress }: Props) => {
           onPress={submit}
           accessibilityLabel="AI에게 질문 보내기"
           className="h-10 w-10 items-center justify-center rounded-full bg-black">
-          <Text className="text-xl text-white">→</Text>
+          <ArrowRightIcon color={colors.white} />
         </Pressable>
       </View>
     </LinearGradient>

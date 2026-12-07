@@ -4,6 +4,8 @@ import type { NotificationItem } from '@/apis/notification/notification';
 import { formatTimeAgo, getNotificationMeta } from '@/components/notification/notificationMeta';
 import { Image } from '@/components/ui/image';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
+import { ClockIcon, MusicNoteIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 type ItemProps = {
   item: NotificationItem;
@@ -34,8 +36,12 @@ export const ArtistNewsBanner = ({ item, onPress }: ItemProps) => (
     accessibilityRole="button"
     onPress={() => onPress(item)}
     className="flex-row items-center gap-3 rounded-2xl border border-orange-100 bg-white px-4 py-3 shadow-sm">
-    <View className="h-10 w-10 items-center justify-center rounded-full bg-orange-50">
-      <Text className="text-xl">{item.type === 'PREORDER_REMINDER' ? '🔥' : '🎵'}</Text>
+    <View className="h-10 w-10 items-center justify-center rounded-full bg-brand-soft">
+      {item.type === 'PREORDER_REMINDER' ? (
+        <ClockIcon color={colors.brandInk} />
+      ) : (
+        <MusicNoteIcon color={colors.brandInk} />
+      )}
     </View>
     <View className="flex-1">
       <Text numberOfLines={1} className="text-sm font-semibold text-gray-700">
