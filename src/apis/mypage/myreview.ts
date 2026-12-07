@@ -14,6 +14,8 @@ export type MyReviewApiItem = {
   rating: number;
   content: string;
   createdAt: string;
+  /** 신고가 쌓여 다른 사용자에게 숨겨졌는지 (서버가 안 주면 false) */
+  hidden?: boolean;
 };
 
 /** MyReviewPage UI용 */
@@ -28,6 +30,8 @@ export type MyReviewItem = {
   rating: number;
   reviewDate: string;
   content: string;
+  /** 신고 누적으로 다른 사용자에게 숨겨진 리뷰 */
+  hidden: boolean;
 };
 
 const formatReviewDate = (iso: string) => {
@@ -50,6 +54,7 @@ const toMyReviewItem = (item: MyReviewApiItem): MyReviewItem => ({
   rating: item.rating,
   reviewDate: formatReviewDate(item.createdAt),
   content: item.content,
+  hidden: item.hidden ?? false,
 });
 
 export type GetMyReviewsParams = {
