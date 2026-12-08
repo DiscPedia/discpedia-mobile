@@ -6,6 +6,8 @@ import type { AiConversation } from '@/apis/ai/chat';
 import { useAiConversations, useConversationPreview } from '@/hooks/ai';
 import { useGoBack } from '@/lib/navigation';
 import PageHeader, { HeaderAction } from '@/components/common/PageHeader';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
+import Spinner from '@/components/common/Spinner';
 
 /** "방금", "10분 전", "3시간 전", "4일 전", 일주일이 넘으면 "12월 1일" */
 const formatUpdatedAt = (iso: string, now = Date.now()) => {
@@ -36,15 +38,29 @@ const ConversationRow = ({
       accessibilityRole="button"
       onPress={() => onPress(conversation.conversationId)}
       className="rounded-2xl bg-white px-4 py-3.5">
-      <Text numberOfLines={1} className="text-[15px] font-semibold text-[#151923]">
-        {lastQuestion ?? (preview.isPending ? '불러오는 중…' : '대화 내용을 불러오지 못했어요')}
-      </Text>
+      {lastQuestion === undefined && preview.isPending ? (
+        <Skeleton className="my-0.5 h-3.5 w-3/5" />
+      ) : (
+        <Text numberOfLines={1} className="text-[15px] font-semibold text-[#151923]">
+          {lastQuestion ?? '대화 내용을 불러오지 못했어요'}
+        </Text>
+      )}
       <Text className="mt-1 text-xs text-[#9BA1AA]">
         질문 {conversation.lastTurnNumber}개 · {formatUpdatedAt(conversation.updatedAt)}
       </Text>
     </Pressable>
   );
 };
+
+const SKELETON_COUNT = 5;
+
+/** ConversationRow와 같은 틀: 마지막 질문 한 줄 + 질문 수·시각 한 줄 */
+const ConversationRowSkeleton = () => (
+  <View className="rounded-2xl bg-white px-4 py-3.5">
+    <Skeleton className="my-0.5 h-3.5 w-3/5" />
+    <Skeleton className="mb-0.5 mt-1.5 h-3 w-24" />
+  </View>
+);
 
 /** AI 대화 목록. 지난 대화를 골라 이어서 볼 수 있다. */
 export default function AiChatsScreen() {
@@ -63,11 +79,9 @@ export default function AiChatsScreen() {
   const openConversation = (conversationId: string) =>
     router.push({ pathname: '/ai-chat', params: { conversationId } });
 
-  const emptyMessage = conversations.isPending
-    ? '대화 목록을 불러오고 있어요…'
-    : conversations.isError
-      ? '대화 목록을 불러오지 못했어요.'
-      : '아직 AI와 나눈 대화가 없어요.';
+  const emptyMessage = conversations.isError
+    ? '대화 목록을 불러오지 못했어요.'
+    : '아직 AI와 나눈 대화가 없어요.';
 
   return (
     <View className="flex-1 bg-page">
@@ -101,16 +115,26 @@ export default function AiChatsScreen() {
           />
         }
         ListEmptyComponent={
-          <View className="rounded-2xl bg-white p-4">
-            <Text
-              className={`text-sm ${conversations.isError ? 'text-red-600' : 'text-[#9BA1AA]'}`}>
-              {emptyMessage}
-            </Text>
-          </View>
+          conversations.isPending ? (
+            <SkeletonGroup className="gap-2.5">
+              {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                <ConversationRowSkeleton key={index} />
+              ))}
+            </SkeletonGroup>
+          ) : (
+            <View className="rounded-2xl bg-white p-4">
+              <Text
+                className={`text-sm ${conversations.isError ? 'text-red-600' : 'text-[#9BA1AA]'}`}>
+                {emptyMessage}
+              </Text>
+            </View>
+          )
         }
         ListFooterComponent={
           conversations.isFetchingNextPage ? (
-            <Text className="py-3 text-center text-xs text-[#9BA1AA]">불러오는 중…</Text>
+            <View className="items-center py-3">
+              <Spinner />
+            </View>
           ) : null
         }
       />

@@ -1,6 +1,7 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FavoriteArtistPickerSkeleton } from '@/components/recommand/ArtistGridSkeleton';
 import FavoriteArtistPicker from '@/components/recommand/FavoriteArtistPicker';
 import { useFavoriteArtists } from '@/hooks/artists';
 import { useAuthStore } from '@/stores/auth';
@@ -16,9 +17,7 @@ export default function OnboardingScreen() {
   return (
     <View className="flex-1 bg-page" style={{ paddingTop: insets.top }}>
       {favorites.isPending ? (
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-sm text-[#8B8B93]">아티스트 불러오는 중...</Text>
-        </View>
+        <FavoriteArtistPickerSkeleton />
       ) : (
         <FavoriteArtistPicker
           initialSelectedIds={(favorites.data ?? []).map((item) => item.artistId)}

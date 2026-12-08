@@ -2,6 +2,7 @@ import type { Href } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 import { StarRatingInput } from '@/components/common/StarRatingInput';
 import { Image } from '@/components/ui/image';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
@@ -19,7 +20,6 @@ type FormAlbum = {
 type Props = {
   title: string;
   submitLabel: string;
-  submittingLabel: string;
   hint: string;
   placeholder: string;
   album?: FormAlbum;
@@ -36,7 +36,6 @@ type Props = {
 const ReviewForm = ({
   title,
   submitLabel,
-  submittingLabel,
   hint,
   placeholder,
   album,
@@ -64,8 +63,9 @@ const ReviewForm = ({
           <HeaderAction
             onPress={() => onSubmit({ rating, content: content.trim() })}
             disabled={!canSubmit}
+            loading={isSubmitting}
             tone="primary">
-            {isSubmitting ? submittingLabel : submitLabel}
+            {submitLabel}
           </HeaderAction>
         }
       />
@@ -81,26 +81,40 @@ const ReviewForm = ({
               />
             ) : null}
           </View>
-          <Text numberOfLines={1} className="mt-4 text-base font-semibold text-gray-900">
-            {albumLoading ? '음반 정보를 불러오는 중...' : (album?.title ?? '음반 정보 없음')}
-          </Text>
-          <Text numberOfLines={1} className="mt-1 text-sm text-gray-500">
-            {album?.artistName ?? ''}
-          </Text>
-          {album?.mediaType || album?.releaseDate ? (
-            <View className="mt-2 flex-row items-center gap-2">
-              {album.mediaType ? (
-                <Text className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600">
-                  {album.mediaType}
-                </Text>
+          {albumLoading ? (
+            // 제목·아티스트·배지 줄과 같은 높이
+            <SkeletonGroup className="items-center">
+              <Skeleton className="mb-1 mt-5 h-4 w-40" />
+              <Skeleton className="mb-1 mt-2 h-3 w-24" />
+              <View className="mt-2 flex-row items-center gap-2">
+                <Skeleton className="h-4 w-8 rounded-full" />
+                <Skeleton className="h-4 w-16 rounded-full" />
+              </View>
+            </SkeletonGroup>
+          ) : (
+            <>
+              <Text numberOfLines={1} className="mt-4 text-base font-semibold text-gray-900">
+                {album?.title ?? '음반 정보 없음'}
+              </Text>
+              <Text numberOfLines={1} className="mt-1 text-sm text-gray-500">
+                {album?.artistName ?? ''}
+              </Text>
+              {album?.mediaType || album?.releaseDate ? (
+                <View className="mt-2 flex-row items-center gap-2">
+                  {album.mediaType ? (
+                    <Text className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600">
+                      {album.mediaType}
+                    </Text>
+                  ) : null}
+                  {album.releaseDate ? (
+                    <Text className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600">
+                      {album.releaseDate.replaceAll('-', '.')}
+                    </Text>
+                  ) : null}
+                </View>
               ) : null}
-              {album.releaseDate ? (
-                <Text className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600">
-                  {album.releaseDate.replaceAll('-', '.')}
-                </Text>
-              ) : null}
-            </View>
-          ) : null}
+            </>
+          )}
         </View>
 
         <View className="border-b border-gray-100 px-5 py-8">

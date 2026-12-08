@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import type { CollectionItem, CollectionListParams } from '@/apis/collection/collection';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 import { Image } from '@/components/ui/image';
 import { useCollectionItems, useCollectionSummary } from '@/hooks/collection';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
@@ -60,6 +61,20 @@ const CollectionCard = ({ item, onPress }: { item: CollectionItem; onPress: () =
   </Pressable>
 );
 
+const SKELETON_COUNT = 6;
+
+/** CollectionCard와 같은 틀: 정사각 커버 + 제목·아티스트·추정가 줄 */
+const CollectionCardSkeleton = () => (
+  <View className="flex-1 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
+    <Skeleton className="aspect-square w-full rounded-xl" />
+    <View className="mt-3">
+      <Skeleton className="my-0.5 h-4 w-4/5" />
+      <Skeleton className="mb-0.5 mt-1.5 h-3 w-1/2" />
+      <Skeleton className="mb-0.5 mt-7 h-3 w-3/5" />
+    </View>
+  </View>
+);
+
 export default function CollectionScreen() {
   const router = useRouter();
   // My 탭의 "위시리스트"가 /collection?tab=WISHLIST로 들어온다.
@@ -88,9 +103,14 @@ export default function CollectionScreen() {
       showsVerticalScrollIndicator={false}>
       <View className="rounded-2xl bg-[#EBEDF0] p-4">
         <Text className="text-sm font-semibold text-gray-700">내 컬렉션 총 가치</Text>
-        <Text className="mt-1 text-4xl font-black tracking-tight text-gray-900">
-          {formatWon(summary.data?.totalValue ?? 0)}
-        </Text>
+        {summary.isPending ? (
+          // 불러오는 동안 ₩0을 잠깐 보여주지 않는다
+          <Skeleton className="mb-1.5 mt-2.5 h-7 w-44 bg-gray-300" />
+        ) : (
+          <Text className="mt-1 text-4xl font-black tracking-tight text-gray-900">
+            {formatWon(summary.data?.totalValue ?? 0)}
+          </Text>
+        )}
       </View>
 
       <View className="mt-3 flex-row gap-2">
@@ -98,7 +118,11 @@ export default function CollectionScreen() {
           <View
             key={card.key}
             className={`flex-1 rounded-2xl border border-gray-200 py-3 ${card.className}`}>
-            <Text className="text-center text-3xl font-bold text-gray-900">{card.value}</Text>
+            {summary.isPending ? (
+              <Skeleton className="my-1 h-7 w-8 self-center bg-black/10" />
+            ) : (
+              <Text className="text-center text-3xl font-bold text-gray-900">{card.value}</Text>
+            )}
             <Text className="mt-1 text-center text-[11px] text-gray-600">{card.label}</Text>
           </View>
         ))}
@@ -122,9 +146,13 @@ export default function CollectionScreen() {
 
       <View className="mt-3">
         {items.isPending ? (
-          <View className="rounded-2xl border border-gray-200 bg-white p-4">
-            <Text className="text-sm text-gray-500">컬렉션을 불러오는 중...</Text>
-          </View>
+          <SkeletonGroup className="flex-row flex-wrap justify-between gap-y-3">
+            {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+              <View key={index} className="w-[48%]">
+                <CollectionCardSkeleton />
+              </View>
+            ))}
+          </SkeletonGroup>
         ) : null}
 
         {!items.isPending && items.isError ? (

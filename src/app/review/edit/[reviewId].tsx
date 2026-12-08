@@ -27,7 +27,6 @@ export default function EditReviewScreen() {
     <ReviewForm
       title="리뷰 수정"
       submitLabel="수정"
-      submittingLabel="수정 중"
       hint="별점과 리뷰 내용을 수정해 주세요."
       placeholder="이 음반에 대한 생각을 자유롭게 남겨주세요."
       album={album.data}

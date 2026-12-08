@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { startOAuthLogin, type OAuthProvider } from '@/apis/auth/auth';
 import GoogleIcon from '@/assets/icons/google-g.svg';
 import KakaoIcon from '@/assets/icons/kakao-symbol.svg';
+import Spinner from '@/components/common/Spinner';
+import { colors } from '@/constants/colors';
 
 export default function LoginScreen() {
   const [pending, setPending] = useState<OAuthProvider | null>(null);
@@ -32,7 +34,7 @@ export default function LoginScreen() {
           disabled={pending !== null}
           onPress={() => handleLogin('kakao')}>
           {pending === 'kakao' ? (
-            <ActivityIndicator color="#000000" />
+            <Spinner color={colors.ink} />
           ) : (
             <View className="flex-row items-center gap-3">
               <KakaoIcon width={18} height={18} />
@@ -45,7 +47,7 @@ export default function LoginScreen() {
           disabled={pending !== null}
           onPress={() => handleLogin('google')}>
           {pending === 'google' ? (
-            <ActivityIndicator color="#000000" />
+            <Spinner color={colors.ink} />
           ) : (
             <View className="flex-row items-center gap-3">
               <GoogleIcon width={18} height={18} />

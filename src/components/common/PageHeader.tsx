@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGoBack } from '@/lib/navigation';
 
 import BackButton from './BackButton';
+import Spinner from './Spinner';
 
 type Props = {
   title: string;
@@ -52,6 +53,8 @@ type ActionProps = {
   disabled?: boolean;
   /** primary: 이 화면의 주요 동작(등록, 새 대화). 기본은 보조 동작. */
   tone?: 'primary' | 'muted';
+  /** 누른 동작을 처리하는 중. 글자는 그대로 두고 앞에 스피너를 보이며, 다시 누를 수 없다. */
+  loading?: boolean;
 };
 
 /** 상단바 오른쪽의 글자 버튼 */
@@ -60,16 +63,25 @@ export const HeaderAction = ({
   onPress,
   disabled = false,
   tone = 'muted',
+  loading = false,
 }: ActionProps) => (
   <Pressable
     accessibilityRole="button"
-    accessibilityState={{ disabled }}
-    disabled={disabled}
+    accessibilityState={{ disabled: disabled || loading, busy: loading }}
+    disabled={disabled || loading}
     hitSlop={10}
-    onPress={onPress}>
+    onPress={onPress}
+    className="flex-row items-center gap-1.5">
+    {loading ? <Spinner /> : null}
     <Text
       className={`text-sm font-semibold ${
-        disabled ? 'text-gray-300' : tone === 'primary' ? 'text-brand' : 'text-gray-600'
+        loading
+          ? 'text-gray-500'
+          : disabled
+            ? 'text-gray-300'
+            : tone === 'primary'
+              ? 'text-brand'
+              : 'text-gray-600'
       }`}>
       {children}
     </Text>

@@ -19,7 +19,6 @@ export default function WriteReviewScreen() {
     <ReviewForm
       title="리뷰 작성"
       submitLabel="등록"
-      submittingLabel="등록 중"
       hint="이 음반, 어떠셨나요?"
       placeholder="이 음반에 대한 생각을 자유롭게 남겨주세요."
       album={album.data}

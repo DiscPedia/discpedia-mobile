@@ -3,6 +3,8 @@ import { KeyboardAvoidingView, Modal, Pressable, Text, TextInput, View } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { ReviewReportReason } from '@/apis/review';
+import Spinner from '@/components/common/Spinner';
+import { colors } from '@/constants/colors';
 
 const REASONS: { value: ReviewReportReason; label: string }[] = [
   { value: 'SPAM', label: '스팸·광고' },
@@ -100,13 +102,14 @@ const ReportForm = ({ submitting, onClose, onSubmit }: Omit<Props, 'visible'>) =
             </Pressable>
             <Pressable
               disabled={disabled}
+              accessibilityRole="button"
+              accessibilityState={{ disabled, busy: submitting }}
               onPress={() => reason && onSubmit(reason, detail)}
-              className={`h-11 flex-1 items-center justify-center rounded-xl ${
-                disabled ? 'bg-gray-300' : 'bg-gray-900'
+              className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl ${
+                reason ? 'bg-gray-900' : 'bg-gray-300'
               }`}>
-              <Text className="text-sm font-semibold text-white">
-                {submitting ? '신고 중...' : '신고하기'}
-              </Text>
+              {submitting ? <Spinner color={colors.white} /> : null}
+              <Text className="text-sm font-semibold text-white">신고하기</Text>
             </Pressable>
           </View>
         </Pressable>

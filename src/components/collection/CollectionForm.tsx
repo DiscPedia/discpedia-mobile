@@ -73,7 +73,7 @@ const CollectionForm = ({ record, initialValues, submitLabel, isSubmitting, onSu
       </ScrollView>
       <SubmitBar
         label={submitLabel}
-        disabled={isSubmitting}
+        loading={isSubmitting}
         onSubmit={() => onSubmit({ condition, price, purchaseDate, store, memo })}
       />
     </KeyboardAvoidingView>

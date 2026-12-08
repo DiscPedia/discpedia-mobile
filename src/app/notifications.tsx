@@ -7,7 +7,9 @@ import {
   type NotificationItem,
   type NotificationType,
 } from '@/apis/notification/notification';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 import NotificationCard from '@/components/notification/NotificationCard';
+import NotificationCardSkeleton from '@/components/notification/NotificationCardSkeleton';
 import { getSectionTitle, NOTIFICATION_FILTERS } from '@/components/notification/notificationMeta';
 import {
   useNotifications,
@@ -16,6 +18,8 @@ import {
 } from '@/hooks/notifications';
 import { useGoBack } from '@/lib/navigation';
 import PageHeader, { HeaderAction } from '@/components/common/PageHeader';
+
+const SKELETON_COUNT = 4;
 
 /** 알림 목록 (피그마 N1). 헤더 종 아이콘에서 들어온다. */
 export default function NotificationsScreen() {
@@ -44,11 +48,7 @@ export default function NotificationsScreen() {
     }
   };
 
-  const emptyMessage = notifications.isPending
-    ? '알림을 불러오는 중...'
-    : notifications.isError
-      ? '알림을 불러오지 못했습니다.'
-      : '새 알림이 없어요.';
+  const emptyMessage = notifications.isError ? '알림을 불러오지 못했습니다.' : '새 알림이 없어요.';
 
   return (
     <View className="flex-1 bg-page">
@@ -87,11 +87,22 @@ export default function NotificationsScreen() {
         )}
         renderItem={({ item }) => <NotificationCard item={item} onPress={handlePress} />}
         ListEmptyComponent={
-          <View className="mt-3 rounded-2xl bg-white p-4">
-            <Text className={`text-sm ${notifications.isError ? 'text-red-600' : 'text-gray-500'}`}>
-              {emptyMessage}
-            </Text>
-          </View>
+          notifications.isPending ? (
+            // 날짜 제목 한 줄 + 알림 카드
+            <SkeletonGroup className="gap-3">
+              <Skeleton className="mb-0.5 mt-3.5 h-4 w-10" />
+              {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                <NotificationCardSkeleton key={index} />
+              ))}
+            </SkeletonGroup>
+          ) : (
+            <View className="mt-3 rounded-2xl bg-white p-4">
+              <Text
+                className={`text-sm ${notifications.isError ? 'text-red-600' : 'text-gray-500'}`}>
+                {emptyMessage}
+              </Text>
+            </View>
+          )
         }
       />
     </View>

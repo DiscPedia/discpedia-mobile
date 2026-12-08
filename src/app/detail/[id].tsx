@@ -15,6 +15,9 @@ import ReviewList from '@/components/detail/ReviewList';
 import ReviewReportSheet from '@/components/detail/ReviewReportSheet';
 import ReviewSummary from '@/components/detail/ReviewSummary';
 import SpecList from '@/components/detail/SpecList';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
+import Spinner from '@/components/common/Spinner';
+import { colors } from '@/constants/colors';
 import { useAlbumDetail } from '@/hooks/albums';
 import { useMe } from '@/hooks/me';
 import {
@@ -150,10 +153,11 @@ export default function DetailScreen() {
             <Pressable
               onPress={() => void album.refetch()}
               disabled={album.isFetching}
-              className={`mt-5 h-10 items-center justify-center rounded-2xl bg-black px-5 ${album.isFetching ? 'opacity-50' : ''}`}>
-              <Text className="text-sm font-semibold text-white">
-                {album.isFetching ? '불러오는 중…' : '다시 시도'}
-              </Text>
+              accessibilityRole="button"
+              accessibilityState={{ disabled: album.isFetching, busy: album.isFetching }}
+              className={`mt-5 h-10 flex-row items-center justify-center gap-2 rounded-2xl bg-black px-5 ${album.isFetching ? 'opacity-50' : ''}`}>
+              {album.isFetching ? <Spinner color={colors.white} /> : null}
+              <Text className="text-sm font-semibold text-white">다시 시도</Text>
             </Pressable>
           ) : null}
         </View>
@@ -164,12 +168,33 @@ export default function DetailScreen() {
   if (album.isPending) {
     return (
       <View className="flex-1 bg-page">
-        <View className="h-[280px] bg-[#E4DCF3]" />
-        <View className="-mt-6 rounded-t-3xl bg-white px-5 pt-5">
-          <View className="h-4 w-32 rounded bg-gray-100" />
-          <View className="mt-4 h-6 w-56 rounded bg-gray-100" />
-          <View className="mt-3 h-4 w-28 rounded bg-gray-100" />
-        </View>
+        {/* AlbumHero · ProductInfo · PriceInfo와 같은 자리 */}
+        <SkeletonGroup className="flex-1">
+          <View className="h-[280px] items-center justify-center bg-[#E4DCF3]">
+            <Skeleton className="h-[150px] w-[150px] rounded-2xl bg-black/10" />
+          </View>
+          <View className="-mt-6 rounded-t-3xl bg-white px-5 pb-4 pt-5">
+            <View className="flex-row items-center gap-2">
+              <Skeleton className="h-4 w-10 rounded-full" />
+              <Skeleton className="h-4 w-8 rounded-full" />
+              <Skeleton className="h-4 w-14 rounded-full" />
+            </View>
+            <Skeleton className="mb-1 mt-4 h-5 w-56" />
+            <Skeleton className="mb-[3px] mt-[7px] h-3.5 w-28" />
+          </View>
+          <View className="flex-1 bg-white px-5 pb-5">
+            <View className="flex-row justify-between border-b border-t border-gray-100 py-4">
+              <View>
+                <Skeleton className="my-0.5 h-3 w-10" />
+                <Skeleton className="mb-[3px] mt-[7px] h-3.5 w-20" />
+              </View>
+              <View className="items-end">
+                <Skeleton className="my-0.5 h-3 w-8" />
+                <Skeleton className="mb-1 mt-2 h-5 w-28" />
+              </View>
+            </View>
+          </View>
+        </SkeletonGroup>
         <DetailHeader onBack={() => goBack()} />
       </View>
     );

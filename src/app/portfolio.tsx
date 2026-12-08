@@ -2,14 +2,59 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import PageHeader from '@/components/common/PageHeader';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
+import Spinner from '@/components/common/Spinner';
 import PortfolioGenreChart from '@/components/portfolio/PortfolioGenreChart';
 import PortfolioSummaryCard from '@/components/portfolio/PortfolioSummaryCard';
 import PortfolioValuationNotice from '@/components/portfolio/PortfolioValuationNotice';
 import PortfolioValueChart from '@/components/portfolio/PortfolioValueChart';
+import { colors } from '@/constants/colors';
 import { usePortfolioReport } from '@/hooks/portfolio';
 
 /** 웹 PortfolioPage와 같은 기간 (최근 7개월) */
 const PORTFOLIO_MONTHS = 7;
+
+/** 리포트와 같은 순서: 총 자산 카드 · 평가 기준 안내 · 가치 추이 · 장르별 분포 */
+const PortfolioSkeleton = () => (
+  <SkeletonGroup className="gap-7">
+    <View className="rounded-[22px] bg-white p-5">
+      <View className="flex-row items-start justify-between gap-3">
+        <View className="flex-1">
+          <Skeleton className="my-[3px] h-3.5 w-20" />
+          <Skeleton className="mb-1 mt-2.5 h-8 w-44" />
+          <Skeleton className="mb-0.5 mt-2.5 h-3 w-48" />
+        </View>
+        <Skeleton className="mt-1 h-6 w-16 rounded-full" />
+      </View>
+    </View>
+
+    <View className="rounded-2xl border border-transparent bg-white px-4 py-3">
+      <Skeleton className="my-1 h-3 w-3/5" />
+      <Skeleton className="mb-1 mt-2 h-3 w-4/5" />
+    </View>
+
+    <View>
+      <Skeleton className="my-1 h-5 w-24" />
+      <View className="mt-3 rounded-[20px] border border-[#E8E9ED] bg-white px-1.5 py-2">
+        <View className="w-full p-4" style={{ aspectRatio: 310 / 218 }}>
+          <Skeleton className="flex-1 rounded-xl" />
+        </View>
+      </View>
+    </View>
+
+    <View>
+      <Skeleton className="my-1 h-5 w-28" />
+      <View className="mt-3 rounded-[20px] border border-[#E8E9ED] bg-white px-4 py-5">
+        <Skeleton className="h-[150px] w-[150px] self-center rounded-full" />
+        <View className="mt-4 flex-row flex-wrap justify-center gap-x-3 gap-y-2">
+          <Skeleton className="my-0.5 h-3 w-24" />
+          <Skeleton className="my-0.5 h-3 w-24" />
+          <Skeleton className="my-0.5 h-3 w-24" />
+        </View>
+      </View>
+    </View>
+  </SkeletonGroup>
+);
 
 /** 포트폴리오 변동 내역 (웹 PortfolioPage 대응). 리포트 JSON 다운로드는 웹에만 둔다. */
 export default function PortfolioScreen() {
@@ -21,13 +66,7 @@ export default function PortfolioScreen() {
     <View className="flex-1 bg-page">
       <PageHeader title="포트폴리오 리포트" fallback="/my-page" />
       <ScrollView contentContainerClassName="gap-7 px-5 pb-10 pt-5">
-        {portfolio.isPending ? (
-          <View className="gap-6">
-            <View className="h-[121px] rounded-[22px] bg-white" />
-            <View className="h-[245px] rounded-[20px] bg-white" />
-            <View className="h-[278px] rounded-[20px] bg-white" />
-          </View>
-        ) : null}
+        {portfolio.isPending ? <PortfolioSkeleton /> : null}
 
         {portfolio.isError && !report ? (
           <View className="items-center rounded-2xl border border-red-200 bg-white p-5">
@@ -35,10 +74,11 @@ export default function PortfolioScreen() {
             <Pressable
               onPress={() => void portfolio.refetch()}
               disabled={portfolio.isFetching}
-              className="mt-4 rounded-full bg-[#172033] px-4 py-2">
-              <Text className="text-sm font-bold text-white">
-                {portfolio.isFetching ? '불러오는 중…' : '다시 시도'}
-              </Text>
+              accessibilityRole="button"
+              accessibilityState={{ disabled: portfolio.isFetching, busy: portfolio.isFetching }}
+              className="mt-4 flex-row items-center gap-2 rounded-full bg-[#172033] px-4 py-2">
+              {portfolio.isFetching ? <Spinner color={colors.white} /> : null}
+              <Text className="text-sm font-bold text-white">다시 시도</Text>
             </Pressable>
           </View>
         ) : null}

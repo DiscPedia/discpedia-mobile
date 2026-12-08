@@ -16,6 +16,7 @@ import { confirm } from '@/lib/confirm';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
 import { useGoBack } from '@/lib/navigation';
 import BackButton from '@/components/common/BackButton';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 
 const formatWon = (value?: number) =>
   typeof value === 'number' ? `₩${value.toLocaleString('ko-KR')}` : '-';
@@ -41,6 +42,40 @@ const InfoRow = ({
     </View>
     <Text className="text-sm font-medium text-gray-900">{value}</Text>
   </View>
+);
+
+/** 상세 화면과 같은 카드 4장: 커버·제목 / 추정 시세 / 구매·상태 정보 / 메모 */
+const CollectionDetailSkeleton = () => (
+  <SkeletonGroup className="gap-3">
+    <View className="rounded-2xl border border-gray-200 bg-white p-3">
+      <Skeleton className="aspect-square w-full rounded-xl" />
+      <Skeleton className="mb-[3px] mt-[15px] h-3.5 w-24" />
+      <Skeleton className="mb-1 mt-2 h-5 w-3/5" />
+    </View>
+
+    <View className="rounded-2xl border border-gray-200 bg-white p-4">
+      <Skeleton className="my-0.5 h-3 w-20" />
+      <Skeleton className="mb-1 mt-2 h-7 w-36" />
+      <Skeleton className="mb-0.5 mt-1.5 h-3 w-28" />
+    </View>
+
+    <View className="rounded-2xl border border-gray-200 bg-white p-4">
+      <Skeleton className="mb-3.5 mt-0.5 h-4 w-28" />
+      <View className="gap-2">
+        {Array.from({ length: 4 }, (_, index) => (
+          <View key={index} className="flex-row items-center justify-between">
+            <Skeleton className="my-[3px] h-3.5 w-20" />
+            <Skeleton className="my-[3px] h-3.5 w-16" />
+          </View>
+        ))}
+      </View>
+    </View>
+
+    <View className="rounded-2xl border border-gray-200 bg-white p-4">
+      <Skeleton className="mb-2.5 mt-0.5 h-4 w-14" />
+      <Skeleton className="my-1 h-3.5 w-3/4" />
+    </View>
+  </SkeletonGroup>
 );
 
 export default function CollectionDetailScreen() {
@@ -119,11 +154,7 @@ export default function CollectionDetailScreen() {
       <ScrollView
         contentContainerClassName="gap-3 px-4 pb-10 pt-3"
         showsVerticalScrollIndicator={false}>
-        {detail.isPending ? (
-          <View className="rounded-2xl border border-gray-200 bg-white p-4">
-            <Text className="text-sm text-gray-500">불러오는 중...</Text>
-          </View>
-        ) : null}
+        {detail.isPending ? <CollectionDetailSkeleton /> : null}
 
         {!detail.isPending && detail.isError ? (
           <View className="rounded-2xl border border-red-200 bg-white p-4">
