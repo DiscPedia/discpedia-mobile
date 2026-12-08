@@ -1,5 +1,7 @@
 # DiscPedia Mobile
 
+> 건국대 컴퓨터공학부 2026년 2학기 졸업프로젝트2 과목의 결과물임
+
 [discpedia-frontend](https://github.com/DiscPedia/discpedia-frontend)를 React Native(Expo)로 옮긴 앱입니다.
 
 ## 기술 스택
