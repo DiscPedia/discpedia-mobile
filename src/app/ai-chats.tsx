@@ -8,6 +8,9 @@ import { useGoBack } from '@/lib/navigation';
 import PageHeader, { HeaderAction } from '@/components/common/PageHeader';
 import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 import Spinner from '@/components/common/Spinner';
+import EmptyState from '@/components/common/EmptyState';
+import { ChatIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 /** "방금", "10분 전", "3시간 전", "4일 전", 일주일이 넘으면 "12월 1일" */
 const formatUpdatedAt = (iso: string, now = Date.now()) => {
@@ -79,10 +82,6 @@ export default function AiChatsScreen() {
   const openConversation = (conversationId: string) =>
     router.push({ pathname: '/ai-chat', params: { conversationId } });
 
-  const emptyMessage = conversations.isError
-    ? '대화 목록을 불러오지 못했어요.'
-    : '아직 AI와 나눈 대화가 없어요.';
-
   return (
     <View className="flex-1 bg-page">
       <PageHeader
@@ -121,13 +120,18 @@ export default function AiChatsScreen() {
                 <ConversationRowSkeleton key={index} />
               ))}
             </SkeletonGroup>
-          ) : (
+          ) : conversations.isError ? (
             <View className="rounded-2xl bg-white p-4">
-              <Text
-                className={`text-sm ${conversations.isError ? 'text-red-600' : 'text-[#9BA1AA]'}`}>
-                {emptyMessage}
-              </Text>
+              <Text className="text-sm text-red-600">대화 목록을 불러오지 못했어요.</Text>
             </View>
+          ) : (
+            <EmptyState
+              icon={<ChatIcon size={24} color={colors.brandInk} />}
+              title="아직 AI와 나눈 대화가 없어요"
+              description="듣고 싶은 분위기나 예산을 말하면 음반을 추천해 드려요."
+              actionLabel="새 대화 시작"
+              onAction={() => router.push('/ai-chat?new=1')}
+            />
           )
         }
         ListFooterComponent={

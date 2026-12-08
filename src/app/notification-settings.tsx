@@ -1,4 +1,4 @@
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, ScrollView, Text, View } from 'react-native';
 
 import type { NotificationToggleKey } from '@/apis/notification/notification';
 import PageHeader from '@/components/common/PageHeader';
@@ -7,6 +7,7 @@ import PushTokenDebug, { showPushTokenDebug } from '@/components/notification/Pu
 import SettingToggleRow from '@/components/notification/SettingToggleRow';
 import SettingToggleRowSkeleton from '@/components/notification/SettingToggleRowSkeleton';
 import { useNotificationSettings, useUpdateNotificationSettings } from '@/hooks/notifications';
+import { ensurePushPermission } from '@/lib/push';
 
 /** key가 null이면 백엔드에 아직 없는 설정이다. 피그마 구성을 지키되 '준비 중'으로 꺼 둔다. */
 type Row = { key: NotificationToggleKey | null; title: string; description?: string };
@@ -75,11 +76,26 @@ export default function NotificationSettingsScreen() {
   const settings = useNotificationSettings();
   const update = useUpdateNotificationSettings();
 
-  const change = (key: NotificationToggleKey, value: boolean) =>
+  const save = (key: NotificationToggleKey, value: boolean) =>
     update.mutate(
       { [key]: value },
       { onError: () => Alert.alert('실패', '알림 설정을 저장하지 못했습니다.') },
     );
+
+  const change = (key: NotificationToggleKey, value: boolean) => {
+    if (key !== 'pushEnabled' || !value) return save(key, value);
+
+    // 푸시를 켜려면 기기 알림 권한이 있어야 한다. 온보딩에서 '나중에'를 고른 사람도 여기서 켠다.
+    void ensurePushPermission()
+      .then((granted) => {
+        if (granted) return save(key, value);
+        Alert.alert('알림 권한이 꺼져 있어요', '기기 설정에서 DiscPedia 알림을 허용해 주세요.', [
+          { text: '취소', style: 'cancel' },
+          { text: '설정 열기', onPress: () => void Linking.openSettings() },
+        ]);
+      })
+      .catch(() => Alert.alert('실패', '알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+  };
 
   if (!settings.data) {
     return (
