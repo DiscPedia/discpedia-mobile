@@ -6,6 +6,7 @@ import RecordGrid from '@/components/common/RecordGrid';
 import { useNewReleases, useSearchAlbums } from '@/hooks/albums';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { SearchIcon } from '@/components/common/icons';
+import { useLocalSearchParams } from 'expo-router';
 
 type AlbumLike = {
   aladinItemId: number;
@@ -28,7 +29,9 @@ const toRecordItem = (item: AlbumLike, label?: string): RecordItem => ({
 });
 
 export default function SearchScreen() {
-  const [keyword, setKeyword] = useState('');
+  // 가입 직후 첫 음반 등록 안내에서 검색어를 들고 넘어올 수 있다.
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const [keyword, setKeyword] = useState(q ?? '');
   const debouncedKeyword = useDebouncedValue(keyword.trim());
   const isSearching = debouncedKeyword.length > 0;
 

@@ -18,6 +18,9 @@ import {
 } from '@/hooks/notifications';
 import { useGoBack } from '@/lib/navigation';
 import PageHeader, { HeaderAction } from '@/components/common/PageHeader';
+import EmptyState from '@/components/common/EmptyState';
+import { BellIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 const SKELETON_COUNT = 4;
 
@@ -47,8 +50,6 @@ export default function NotificationsScreen() {
       router.push({ pathname: '/detail/[id]', params: { id: String(albumId) } });
     }
   };
-
-  const emptyMessage = notifications.isError ? '알림을 불러오지 못했습니다.' : '새 알림이 없어요.';
 
   return (
     <View className="flex-1 bg-page">
@@ -95,13 +96,19 @@ export default function NotificationsScreen() {
                 <NotificationCardSkeleton key={index} />
               ))}
             </SkeletonGroup>
-          ) : (
+          ) : notifications.isError ? (
             <View className="mt-3 rounded-2xl bg-white p-4">
-              <Text
-                className={`text-sm ${notifications.isError ? 'text-red-600' : 'text-gray-500'}`}>
-                {emptyMessage}
-              </Text>
+              <Text className="text-sm text-red-600">알림을 불러오지 못했습니다.</Text>
             </View>
+          ) : (
+            <EmptyState
+              className="mt-3"
+              icon={<BellIcon size={24} color={colors.brandInk} />}
+              title={filter ? '이 종류의 알림이 없어요' : '새 알림이 없어요'}
+              description="관심 아티스트의 신보·예약판매 소식이 생기면 여기에 알려 드려요."
+              actionLabel="관심 아티스트 관리"
+              onAction={() => router.push('/recommand')}
+            />
           )
         }
       />

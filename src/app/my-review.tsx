@@ -11,6 +11,9 @@ import { Image } from '@/components/ui/image';
 import { useDeleteMyReview, useMyReviews } from '@/hooks/my-reviews';
 import { confirm } from '@/lib/confirm';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
+import EmptyState from '@/components/common/EmptyState';
+import { PencilIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 const SKELETON_COUNT = 3;
 
@@ -57,8 +60,6 @@ export default function MyReviewScreen() {
     });
   };
 
-  const message = reviews.isError ? '리뷰를 불러오지 못했습니다.' : '작성한 리뷰가 없습니다.';
-
   return (
     <View className="flex-1 bg-page">
       <PageHeader title="내 리뷰 모아보기" fallback="/my-page" />
@@ -74,15 +75,18 @@ export default function MyReviewScreen() {
                 <ReviewCardSkeleton key={index} />
               ))}
             </SkeletonGroup>
-          ) : (
-            <View
-              className={`rounded-2xl border bg-white p-4 ${
-                reviews.isError ? 'border-red-200' : 'border-gray-200'
-              }`}>
-              <Text className={`text-sm ${reviews.isError ? 'text-red-600' : 'text-gray-500'}`}>
-                {message}
-              </Text>
+          ) : reviews.isError ? (
+            <View className="rounded-2xl border border-red-200 bg-white p-4">
+              <Text className="text-sm text-red-600">리뷰를 불러오지 못했습니다.</Text>
             </View>
+          ) : (
+            <EmptyState
+              icon={<PencilIcon size={24} color={colors.brandInk} />}
+              title="아직 쓴 리뷰가 없어요"
+              description="들은 음반에 별점과 리뷰를 남겨 보세요."
+              actionLabel="음반 찾기"
+              onAction={() => router.navigate('/search')}
+            />
           )
         }
         renderItem={({ item }) => (

@@ -3,6 +3,12 @@ export const unregisterPushDevice = async () => {};
 
 export const syncPushRegistration = async () => {};
 
+export const shouldAskPushPermission = async () => false;
+
+export const declinePushPrompt = async () => {};
+
+export const ensurePushPermission = async () => true;
+
 export const getPushToken = async (): Promise<string | null> => null;
 
 export type ForegroundPush = {

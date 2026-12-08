@@ -125,6 +125,34 @@ export const syncPushRegistration = () => {
 };
 
 /**
+ * 온보딩에서 알림 권한을 따로 물어야 하는지.
+ * 이 설치에서 이미 물어봤거나, 권한이 이미 있거나 필요 없는 기기면 false.
+ */
+export const shouldAskPushPermission = async (): Promise<boolean> => {
+  if (await SecureStore.getItemAsync(KEYS.prompted)) return false;
+  return !(await checkPermission());
+};
+
+/**
+ * 온보딩의 알림 안내에서 '나중에'를 고른 경우. 시스템 권한 창을 띄우지 않고 '물어봤음'으로만
+ * 기록해서, 홈에 들어가자마자 권한 창이 뜨지 않게 한다. 나중에 알림 설정에서 켤 수 있다.
+ */
+export const declinePushPrompt = () => SecureStore.setItemAsync(KEYS.prompted, '1');
+
+/**
+ * 알림 설정에서 푸시를 켤 때 부른다. 권한이 없으면 시스템 권한 창을 띄우고, 허용되면 기기를 등록한다.
+ * 허용되지 않으면(거부했거나 다시 묻지 않음 상태) false. 그때는 기기 설정에서 켜야 한다.
+ */
+export const ensurePushPermission = async (): Promise<boolean> => {
+  const granted = (await checkPermission()) || (await askPermission());
+  await SecureStore.setItemAsync(KEYS.prompted, '1');
+  if (!granted) return false;
+
+  await registerToken(await getToken(messaging()));
+  return true;
+};
+
+/**
  * 이 기기의 FCM 토큰 (테스트용 확인 화면에서 쓴다). 알림 권한이 없으면 null.
  * Firebase 콘솔의 '테스트 메시지 전송'에 넣으면 이 기기로만 보낼 수 있다.
  */

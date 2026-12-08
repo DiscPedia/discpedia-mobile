@@ -101,7 +101,8 @@ export default function RootLayout() {
           <Stack.Screen name="oauth-callback" />
         </Stack.Protected>
       </Stack>
-      {isLoggedIn ? <PushNotifications /> : null}
+      {/* 첫 가입 온보딩 중에는 알림 안내 단계에서 직접 묻는다. 그 전에 권한 창이 뜨지 않게 한다. */}
+      {isLoggedIn && !needsOnboarding ? <PushNotifications /> : null}
     </QueryClientProvider>
   );
 }

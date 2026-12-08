@@ -7,10 +7,27 @@ import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 import { Image } from '@/components/ui/image';
 import { useCollectionItems, useCollectionSummary } from '@/hooks/collection';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
+import EmptyState from '@/components/common/EmptyState';
+import { DiscIcon, HeartIcon } from '@/components/common/icons';
+import { colors } from '@/constants/colors';
 
 type FilterTab = 'ALL' | 'LP' | 'CD' | 'WISHLIST';
 
 const formatWon = (value: number) => `₩${value.toLocaleString('ko-KR')}`;
+
+/** 탭별 빈 화면 문구. 없다는 말로 끝내지 않고 다음에 할 일을 알려 준다. */
+const EMPTY_COPY: Record<FilterTab, { title: string; description: string }> = {
+  ALL: {
+    title: '첫 음반을 등록해 보세요',
+    description: '가지고 있는 LP·CD를 등록하면 컬렉션의 가치와 장르 분포를 볼 수 있어요.',
+  },
+  LP: { title: '등록한 LP가 없어요', description: '음반을 찾아 내 컬렉션에 추가해 보세요.' },
+  CD: { title: '등록한 CD가 없어요', description: '음반을 찾아 내 컬렉션에 추가해 보세요.' },
+  WISHLIST: {
+    title: '위시리스트가 비어 있어요',
+    description: '갖고 싶은 음반의 상세 화면에서 하트를 누르면 여기에 담겨요.',
+  },
+};
 
 const TABS: { key: FilterTab; label: string }[] = [
   { key: 'ALL', label: '전체' },
@@ -162,9 +179,18 @@ export default function CollectionScreen() {
         ) : null}
 
         {!items.isPending && !items.isError && (items.data?.items.length ?? 0) === 0 ? (
-          <View className="rounded-2xl border border-gray-200 bg-white p-4">
-            <Text className="text-sm text-gray-500">표시할 컬렉션이 없습니다.</Text>
-          </View>
+          <EmptyState
+            icon={
+              activeTab === 'WISHLIST' ? (
+                <HeartIcon size={24} color={colors.brandInk} />
+              ) : (
+                <DiscIcon size={24} color={colors.brandInk} />
+              )
+            }
+            {...EMPTY_COPY[activeTab]}
+            actionLabel="음반 찾기"
+            onAction={() => router.navigate('/search')}
+          />
         ) : null}
 
         {!items.isPending && !items.isError ? (
