@@ -5,6 +5,7 @@ import type { NewRelease, UsedAlbum } from '@/apis/aladin';
 import { albumIdFromNotification, type NotificationItem } from '@/apis/notification/notification';
 import AiRecommendationCard from '@/components/home/AiRecommendationCard';
 import { ArtistNewsBanner, ArtistNewsSection } from '@/components/home/ArtistNews';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 import { ARTIST_NEWS_TYPES } from '@/components/notification/notificationMeta';
 import { Image } from '@/components/ui/image';
 import { useNewReleases, useUsedAlbums } from '@/hooks/albums';
@@ -32,22 +33,27 @@ const SectionMessage = ({ text }: { text: string }) => (
   </View>
 );
 
-const CardSkeletonRow = ({ width, height }: { width: string; height: string }) => (
-  <View className="flex-row gap-4 pb-2">
-    {Array.from({ length: 3 }).map((_, index) => (
-      <View
-        key={index}
-        className={`${width} ${height} rounded-2xl border border-gray-100 bg-white p-3`}>
+/**
+ * 가로 카드 줄의 자리. 카드 틀은 NewReleaseCard·UsedAlbumCard와 같고,
+ * 아래 글자 줄은 카드마다 달라서 children으로 받는다.
+ */
+const CardSkeletonRow = ({ width, children }: { width: string; children: React.ReactNode }) => (
+  <SkeletonGroup className="flex-row gap-4 overflow-hidden pb-2">
+    {Array.from({ length: 3 }, (_, index) => (
+      <View key={index} className={`${width} rounded-2xl border border-gray-100 bg-white p-3`}>
         <View className="flex-row items-center justify-between">
-          <View className="h-4 w-10 rounded-full bg-gray-100" />
-          <View className="h-4 w-8 rounded-full bg-gray-100" />
+          <Skeleton className="h-4 w-10 rounded-full" />
+          <Skeleton className="h-4 w-8 rounded-full" />
         </View>
-        <View className="mt-3 aspect-square w-full rounded-xl bg-gray-100" />
-        <View className="mt-3 h-4 w-full rounded bg-gray-100" />
-        <View className="mt-2 h-3 w-16 rounded bg-gray-100" />
+        <Skeleton className="mt-3 aspect-square w-full rounded-xl" />
+        <View className="mt-3">
+          <Skeleton className="my-[3px] h-3.5 w-4/5" />
+          <Skeleton className="my-0.5 h-3 w-1/2" />
+          {children}
+        </View>
       </View>
     ))}
-  </View>
+  </SkeletonGroup>
 );
 
 const NewReleaseCard = ({ item, onPress }: { item: NewRelease; onPress: () => void }) => (
@@ -167,7 +173,12 @@ export default function HomeScreen() {
           <Text className="text-lg font-semibold text-gray-900">새로 나온 음반</Text>
         </SectionHeader>
 
-        {newReleases.isPending ? <CardSkeletonRow width="w-[150px]" height="h-[210px]" /> : null}
+        {newReleases.isPending ? (
+          <CardSkeletonRow width="w-[150px]">
+            <Skeleton className="mb-px mt-1.5 h-2.5 w-14" />
+            <Skeleton className="mb-[3px] mt-[7px] h-3.5 w-16" />
+          </CardSkeletonRow>
+        ) : null}
         {newReleases.isError ? <SectionMessage text="새 음반 목록을 불러오지 못했습니다." /> : null}
         {newReleases.data?.items.length === 0 ? (
           <SectionMessage text="새로 나온 음반이 없습니다." />
@@ -194,7 +205,11 @@ export default function HomeScreen() {
           <Text className="text-lg font-semibold text-gray-900">중고 거래 음반</Text>
         </SectionHeader>
 
-        {usedAlbums.isPending ? <CardSkeletonRow width="w-[180px]" height="h-[235px]" /> : null}
+        {usedAlbums.isPending ? (
+          <CardSkeletonRow width="w-[180px]">
+            <Skeleton className="mb-1 mt-3 h-4 w-20" />
+          </CardSkeletonRow>
+        ) : null}
         {usedAlbums.isError ? (
           <SectionMessage text="중고 음반 목록을 불러오지 못했습니다." />
         ) : null}

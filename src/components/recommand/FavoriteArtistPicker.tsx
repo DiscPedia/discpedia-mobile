@@ -5,7 +5,10 @@ import SearchIcon from '@/assets/icons/search.svg';
 import { useArtists, useUpdateFavoriteArtists } from '@/hooks/artists';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { CheckIcon } from '@/components/common/icons';
+import Spinner from '@/components/common/Spinner';
 import { colors } from '@/constants/colors';
+
+import ArtistGridSkeleton from './ArtistGridSkeleton';
 
 type Props = {
   initialSelectedIds: number[];
@@ -78,7 +81,7 @@ const FavoriteArtistPicker = ({
 
       <ScrollView className="mt-6 flex-1" showsVerticalScrollIndicator={false}>
         {artists.isPending ? (
-          <Text className="text-center text-sm text-[#8B8B93]">아티스트 불러오는 중...</Text>
+          <ArtistGridSkeleton />
         ) : items.length === 0 ? (
           <Text className="text-center text-sm text-[#8B8B93]">검색 결과가 없습니다.</Text>
         ) : (
@@ -127,11 +130,14 @@ const FavoriteArtistPicker = ({
         <Pressable
           onPress={handleComplete}
           disabled={disabled}
-          className={`h-12 items-center justify-center rounded-[12px] ${
-            disabled ? 'bg-[#CFCFD4]' : 'bg-[#050505]'
+          accessibilityRole="button"
+          accessibilityState={{ disabled, busy: saveFavorites.isPending }}
+          className={`h-12 flex-row items-center justify-center gap-2 rounded-[12px] ${
+            selectedIds.length === 0 ? 'bg-[#CFCFD4]' : 'bg-[#050505]'
           }`}>
+          {saveFavorites.isPending ? <Spinner color={colors.white} /> : null}
           <Text className="text-[15px] font-semibold text-white">
-            {saveFavorites.isPending ? '저장 중...' : `${selectedIds.length}명 선택 완료`}
+            {selectedIds.length}명 선택 완료
           </Text>
         </Pressable>
       </View>

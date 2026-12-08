@@ -5,11 +5,32 @@ import type { MyReviewItem } from '@/apis/mypage/myreview';
 import TrashCanIcon from '@/assets/icons/trashCan.svg';
 import WriteIcon from '@/assets/icons/write.svg';
 import PageHeader from '@/components/common/PageHeader';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 import { StarRow } from '@/components/common/StarRow';
 import { Image } from '@/components/ui/image';
 import { useDeleteMyReview, useMyReviews } from '@/hooks/my-reviews';
 import { confirm } from '@/lib/confirm';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
+
+const SKELETON_COUNT = 3;
+
+/** 리뷰 카드와 같은 틀: 커버 + 음반명·아티스트, 아래에 별점·날짜와 본문 */
+const ReviewCardSkeleton = () => (
+  <View className="rounded-[18px] border border-gray-200 bg-white p-4 shadow-sm">
+    <View className="flex-row gap-3">
+      <Skeleton className="h-[72px] w-[72px] rounded-xl" />
+      <View className="min-w-0 flex-1 pt-0.5">
+        <Skeleton className="my-1 h-4 w-3/5" />
+        <Skeleton className="mb-[3px] mt-[5px] h-3.5 w-2/5" />
+      </View>
+    </View>
+    <View className="mt-3 rounded-xl bg-[#f9f9f9] p-3">
+      <Skeleton className="mb-2.5 mt-0.5 h-3.5 w-36" />
+      <Skeleton className="my-1 h-3.5 w-full" />
+      <Skeleton className="my-1 h-3.5 w-2/3" />
+    </View>
+  </View>
+);
 
 export default function MyReviewScreen() {
   const router = useRouter();
@@ -36,11 +57,7 @@ export default function MyReviewScreen() {
     });
   };
 
-  const message = reviews.isPending
-    ? '리뷰를 불러오는 중...'
-    : reviews.isError
-      ? '리뷰를 불러오지 못했습니다.'
-      : '작성한 리뷰가 없습니다.';
+  const message = reviews.isError ? '리뷰를 불러오지 못했습니다.' : '작성한 리뷰가 없습니다.';
 
   return (
     <View className="flex-1 bg-page">
@@ -51,14 +68,22 @@ export default function MyReviewScreen() {
         contentContainerClassName="gap-3 px-4 pb-8 pt-3"
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <View
-            className={`rounded-2xl border bg-white p-4 ${
-              reviews.isError ? 'border-red-200' : 'border-gray-200'
-            }`}>
-            <Text className={`text-sm ${reviews.isError ? 'text-red-600' : 'text-gray-500'}`}>
-              {message}
-            </Text>
-          </View>
+          reviews.isPending ? (
+            <SkeletonGroup className="gap-3">
+              {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                <ReviewCardSkeleton key={index} />
+              ))}
+            </SkeletonGroup>
+          ) : (
+            <View
+              className={`rounded-2xl border bg-white p-4 ${
+                reviews.isError ? 'border-red-200' : 'border-gray-200'
+              }`}>
+              <Text className={`text-sm ${reviews.isError ? 'text-red-600' : 'text-gray-500'}`}>
+                {message}
+              </Text>
+            </View>
+          )
         }
         renderItem={({ item }) => (
           <View className="rounded-[18px] border border-gray-200 bg-white p-4 shadow-sm">

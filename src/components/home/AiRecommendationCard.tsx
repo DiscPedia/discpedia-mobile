@@ -13,6 +13,7 @@ import {
 } from '@/hooks/ai';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
 import { ArrowRightIcon, CloseIcon } from '@/components/common/icons';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 import { colors } from '@/constants/colors';
 
 type Props = {
@@ -72,16 +73,17 @@ const AlbumTile = ({
   </View>
 );
 
+/** AlbumTile 3장 자리: 정사각 커버 + 제목 · 아티스트 줄. 카드 바탕이 옅은 색이라 검정을 옅게 깐다. */
 const PlaceholderTiles = () => (
-  <View className="mt-5 flex-row gap-2.5">
+  <SkeletonGroup className="mt-5 flex-row gap-2.5">
     {coverGradients.map((colors) => (
-      <View key={colors[0]} className="flex-1 opacity-40">
-        <LinearGradient colors={colors} style={{ aspectRatio: 1, borderRadius: 12 }} />
-        <View className="mt-2 h-3 w-3/4 rounded bg-black/5" />
-        <View className="mt-1 h-2.5 w-1/2 rounded bg-black/5" />
+      <View key={colors[0]} className="min-w-0 flex-1">
+        <Skeleton className="aspect-square w-full rounded-xl bg-black/10" />
+        <Skeleton className="mb-0.5 mt-2.5 h-3 w-3/4 bg-black/10" />
+        <Skeleton className="mb-0.5 mt-1 h-2.5 w-1/2 bg-black/10" />
       </View>
     ))}
-  </View>
+  </SkeletonGroup>
 );
 
 /** 홈 AI 추천 카드 (웹 AiRecommendationCard 대응). 주간 추천 3장과 AI 질문 입력. */
@@ -98,7 +100,6 @@ const AiRecommendationCard = ({ onOpen, onAlbumPress }: Props) => {
   const error = refresh.error ?? weekly.error;
 
   const heading = (() => {
-    if (loading) return '내 취향을 불러오고 있어요';
     if (data?.status === 'READY' && data.tasteSummary) return data.tasteSummary;
     if (data?.status === 'NO_MATCH') return '이번 주에는 추천할 음반을 찾지 못했어요';
     return '내 취향에 맞는 음반을 찾아드려요';
@@ -132,7 +133,17 @@ const AiRecommendationCard = ({ onOpen, onAlbumPress }: Props) => {
             {data?.stale ? '지난주 추천' : '매주 월요일 업데이트'}
           </Text>
         </View>
-        <Text className="mt-5 text-2xl font-extrabold leading-tight text-[#111827]">{heading}</Text>
+        {loading ? (
+          // 취향 요약은 보통 두 줄이다
+          <View className="mt-5">
+            <Skeleton className="my-[3px] h-6 w-11/12 bg-black/10" />
+            <Skeleton className="my-[3px] h-6 w-3/5 bg-black/10" />
+          </View>
+        ) : (
+          <Text className="mt-5 text-2xl font-extrabold leading-tight text-[#111827]">
+            {heading}
+          </Text>
+        )}
         <Text className="mt-3 text-sm leading-6 text-[#625F5B]">
           내 컬렉션과 리뷰를 바탕으로 취향에 맞는 음반을 찾아드려요.
         </Text>

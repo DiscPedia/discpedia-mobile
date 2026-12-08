@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Text } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 
 import {
   AI_MESSAGE_MAX_LENGTH,
@@ -18,6 +18,7 @@ import AiChatMessages, { type AiChatMessage } from '@/components/ai/AiChatMessag
 import { aiChatKeys } from '@/hooks/ai';
 import { useGoBack } from '@/lib/navigation';
 import PageHeader, { HeaderAction } from '@/components/common/PageHeader';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 
 const welcomeMessage: AiChatMessage = {
   id: 'welcome',
@@ -56,6 +57,30 @@ const sendWithRetry = async (conversationId: string, clientMessageId: string, te
     return sendConversationMessage(conversationId, clientMessageId, text);
   }
 };
+
+/** 이전 대화를 불러오는 동안: AI 말풍선(왼쪽) · 내 질문(오른쪽) · AI 답변(왼쪽) 자리 */
+const ChatHistorySkeleton = () => (
+  <SkeletonGroup className="flex-1 gap-4 px-4 py-5">
+    <View className="flex-row items-start gap-2.5">
+      <Skeleton className="h-10 w-[72px] rounded-full" />
+      <View className="w-[66%] rounded-[22px] rounded-tl-md bg-white px-4 py-3">
+        <Skeleton className="my-[5px] h-3.5 w-full" />
+        <Skeleton className="my-[5px] h-3.5 w-full" />
+        <Skeleton className="my-[5px] h-3.5 w-1/2" />
+      </View>
+    </View>
+    <View className="flex-row justify-end">
+      <Skeleton className="h-12 w-[58%] rounded-[22px] rounded-tr-md" />
+    </View>
+    <View className="flex-row items-start gap-2.5">
+      <Skeleton className="h-10 w-[72px] rounded-full" />
+      <View className="w-[66%] rounded-[22px] rounded-tl-md bg-white px-4 py-3">
+        <Skeleton className="my-[5px] h-3.5 w-full" />
+        <Skeleton className="my-[5px] h-3.5 w-2/3" />
+      </View>
+    </View>
+  </SkeletonGroup>
+);
 
 /**
  * AI에게 물어보기 (웹 AiChatPage 대응).
@@ -202,9 +227,7 @@ export default function AiChatScreen() {
       />
 
       {isLoadingHistory ? (
-        <Text className="flex-1 px-4 py-5 text-center text-sm text-[#9BA1AA]">
-          이전 대화를 불러오고 있어요…
-        </Text>
+        <ChatHistorySkeleton />
       ) : (
         <AiChatMessages
           messages={messages}

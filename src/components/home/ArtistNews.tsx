@@ -5,6 +5,7 @@ import { formatTimeAgo, getNotificationMeta } from '@/components/notification/no
 import { Image } from '@/components/ui/image';
 import { getHighQualityCoverUrl } from '@/util/imageUtil';
 import { ClockIcon, MusicNoteIcon } from '@/components/common/icons';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 import { colors } from '@/constants/colors';
 
 type ItemProps = {
@@ -54,6 +55,20 @@ export const ArtistNewsBanner = ({ item, onPress }: ItemProps) => (
   </Pressable>
 );
 
+const SKELETON_COUNT = 3;
+
+/** 소식 한 줄과 같은 틀: 썸네일 + 제목 · 본문 · 배지 줄 */
+const ArtistNewsRowSkeleton = () => (
+  <View className="flex-row items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+    <Skeleton className="h-12 w-12 rounded-lg" />
+    <View className="flex-1">
+      <Skeleton className="my-[3px] h-3.5 w-3/5" />
+      <Skeleton className="mb-0.5 mt-1.5 h-3 w-full" />
+      <Skeleton className="mt-2 h-4 w-20 rounded-full" />
+    </View>
+  </View>
+);
+
 type SectionProps = {
   items: NotificationItem[];
   isPending: boolean;
@@ -63,16 +78,20 @@ type SectionProps = {
 
 /** 홈 '관심 아티스트 소식' 목록 (알림 API의 신보·예약판매 알림) */
 export const ArtistNewsSection = ({ items, isPending, isError, onPress }: SectionProps) => {
-  const emptyMessage = isPending
-    ? '소식을 불러오는 중...'
-    : isError
-      ? '관심 아티스트 소식을 불러오지 못했습니다.'
-      : '아직 소식이 없어요. 관심 아티스트의 신보·예약판매 소식이 생기면 알려드릴게요.';
+  const emptyMessage = isError
+    ? '관심 아티스트 소식을 불러오지 못했습니다.'
+    : '아직 소식이 없어요. 관심 아티스트의 신보·예약판매 소식이 생기면 알려드릴게요.';
 
   return (
     <View className="gap-3">
       <Text className="text-lg font-semibold text-gray-900">관심 아티스트 소식</Text>
-      {items.length === 0 ? (
+      {isPending ? (
+        <SkeletonGroup className="gap-3">
+          {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+            <ArtistNewsRowSkeleton key={index} />
+          ))}
+        </SkeletonGroup>
+      ) : items.length === 0 ? (
         <View className="rounded-2xl bg-white p-4">
           <Text className={`text-sm ${isError ? 'text-red-600' : 'text-gray-500'}`}>
             {emptyMessage}

@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { ActivityIndicator, Alert, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 
 import { resumeOAuthLogin } from '@/apis/auth/auth';
+import Spinner from '@/components/common/Spinner';
 
 // 같은 code로 두 번 교환하지 않도록 한 번만 처리한다 (재마운트 포함).
 let handledKey: string | null = null;
@@ -38,7 +39,7 @@ export default function OAuthCallbackScreen() {
 
   return (
     <View className="flex-1 items-center justify-center gap-3 bg-page">
-      <ActivityIndicator color="#000000" />
+      <Spinner />
       <Text className="text-sm text-gray-500">로그인 처리 중...</Text>
     </View>
   );

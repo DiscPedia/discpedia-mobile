@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { ReviewItem, ReviewSort } from '@/apis/review';
 import { HeartIcon, StarIcon } from '@/components/common/icons';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 import { colors } from '@/constants/colors';
 
 type Props = {
@@ -18,6 +19,25 @@ type Props = {
 };
 
 const formatDate = (value: string) => value.split('T')[0]?.replaceAll('-', '.') ?? value;
+
+/** 리뷰 카드와 같은 틀: 작성자 · 별점 / 본문 / 날짜 · 좋아요 */
+const ReviewSkeleton = () => (
+  <View className="rounded-2xl border border-gray-100 p-4">
+    <View className="flex-row items-center justify-between">
+      <View className="flex-row items-center gap-2">
+        <Skeleton className="h-7 w-7 rounded-full" />
+        <Skeleton className="h-3.5 w-20" />
+      </View>
+      <Skeleton className="h-3.5 w-8" />
+    </View>
+    <Skeleton className="mb-1.5 mt-3 h-3 w-full" />
+    <Skeleton className="my-1 h-3 w-3/4" />
+    <View className="mt-3 flex-row items-center justify-between">
+      <Skeleton className="my-0.5 h-3 w-16" />
+      <Skeleton className="my-0.5 h-3 w-12" />
+    </View>
+  </View>
+);
 
 const ReviewList = ({
   items,
@@ -59,11 +79,11 @@ const ReviewList = ({
       </View>
 
       {isPending ? (
-        <View className="gap-3">
+        <SkeletonGroup className="gap-3">
           {Array.from({ length: 3 }, (_, index) => (
-            <View key={index} className="h-28 rounded-2xl border border-gray-100 bg-gray-50" />
+            <ReviewSkeleton key={index} />
           ))}
-        </View>
+        </SkeletonGroup>
       ) : null}
 
       {!isPending && isError ? (

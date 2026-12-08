@@ -5,6 +5,7 @@ import { getCollectionAlbumAladinItemId, type Condition } from '@/apis/collectio
 import AddCollectionHeader from '@/components/collection/AddCollectionHeader';
 import CollectionForm, { type CollectionFormValues } from '@/components/collection/CollectionForm';
 import { type ConditionType } from '@/components/collection/ConditionSelector';
+import RecordSummaryCardSkeleton from '@/components/collection/RecordSummaryCardSkeleton';
 import { useAlbumDetail } from '@/hooks/albums';
 import {
   useCollectionItemDetail,
@@ -135,9 +136,16 @@ export default function AddCollectionScreen() {
     return (
       <View className="flex-1 bg-page">
         <AddCollectionHeader title={title} onBack={() => goBack()} />
-        <Text className="mt-8 px-5 text-center text-sm text-gray-500">
-          {loading ? '음반 정보를 불러오는 중...' : '음반 정보를 불러올 수 없습니다.'}
-        </Text>
+        {loading ? (
+          // 폼의 첫 카드(음반 요약)와 같은 자리
+          <View className="pt-4">
+            <RecordSummaryCardSkeleton />
+          </View>
+        ) : (
+          <Text className="mt-8 px-5 text-center text-sm text-gray-500">
+            음반 정보를 불러올 수 없습니다.
+          </Text>
+        )}
       </View>
     );
   }
@@ -150,15 +158,7 @@ export default function AddCollectionScreen() {
         record={record}
         initialValues={initialValues}
         isSubmitting={isSubmitting}
-        submitLabel={
-          isSubmitting
-            ? isEdit
-              ? '수정 중...'
-              : '등록 중...'
-            : isEdit
-              ? '수정 완료'
-              : '컬렉션에 등록하기'
-        }
+        submitLabel={isEdit ? '수정 완료' : '컬렉션에 등록하기'}
         onSubmit={handleSubmit}
       />
     </View>

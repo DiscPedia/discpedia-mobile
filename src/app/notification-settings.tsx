@@ -2,8 +2,10 @@ import { Alert, ScrollView, Text, View } from 'react-native';
 
 import type { NotificationToggleKey } from '@/apis/notification/notification';
 import PageHeader from '@/components/common/PageHeader';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
 import PushTokenDebug, { showPushTokenDebug } from '@/components/notification/PushTokenDebug';
 import SettingToggleRow from '@/components/notification/SettingToggleRow';
+import SettingToggleRowSkeleton from '@/components/notification/SettingToggleRowSkeleton';
 import { useNotificationSettings, useUpdateNotificationSettings } from '@/hooks/notifications';
 
 /** key가 null이면 백엔드에 아직 없는 설정이다. 피그마 구성을 지키되 '준비 중'으로 꺼 둔다. */
@@ -83,9 +85,28 @@ export default function NotificationSettingsScreen() {
     return (
       <View className="flex-1 bg-page">
         <PageHeader title="알림 설정" />
-        <Text className="px-4 pt-3 text-sm text-gray-500">
-          {settings.isError ? '알림 설정을 불러오지 못했습니다.' : '불러오는 중...'}
-        </Text>
+        {settings.isError ? (
+          <Text className="px-4 pt-3 text-sm text-gray-500">알림 설정을 불러오지 못했습니다.</Text>
+        ) : (
+          // 실제 화면과 같은 묶음 구성 (푸시 한 줄 + 섹션별 줄 수)
+          <SkeletonGroup className="gap-2 px-4 pt-2">
+            <View className="overflow-hidden rounded-2xl bg-white">
+              <SettingToggleRowSkeleton />
+            </View>
+            {SECTIONS.map((section) => (
+              <View key={section.title} className="gap-2">
+                <Skeleton className="mb-0.5 mt-3.5 h-4 w-16" />
+                <View className="overflow-hidden rounded-2xl bg-white">
+                  {section.rows.map((row, i) => (
+                    <View key={row.title} className={i > 0 ? 'border-t border-gray-100' : ''}>
+                      <SettingToggleRowSkeleton />
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ))}
+          </SkeletonGroup>
+        )}
         {/* 설정을 못 불러와도 푸시 테스트는 할 수 있게 둔다 */}
         {showPushTokenDebug ? (
           <View className="px-4">

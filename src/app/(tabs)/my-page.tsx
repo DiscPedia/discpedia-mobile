@@ -8,6 +8,8 @@ import DefaultProfileIcon from '@/assets/icons/defaultProfile.svg';
 import LikeIcon from '@/assets/icons/like.svg';
 import ReviewIcon from '@/assets/icons/review.svg';
 import RightChevronIcon from '@/assets/icons/rightChev.svg';
+import Skeleton, { SkeletonGroup } from '@/components/common/Skeleton';
+import Spinner from '@/components/common/Spinner';
 import { useMe } from '@/hooks/me';
 import { useMyPageStats } from '@/hooks/mypage';
 import { confirm } from '@/lib/confirm';
@@ -18,6 +20,33 @@ const MENU_ITEMS = [
   { title: '포트폴리오 변동 내역', pathname: '/portfolio' },
   { title: '알림 설정', pathname: '/notification-settings' },
 ] as const;
+
+/** 프로필 줄 + 통계 3칸. 실제 카드와 같은 틀에 글자 자리만 비워 둔다. */
+const ProfileSkeleton = () => (
+  <SkeletonGroup>
+    <View className="mb-3 flex-row items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+      <Skeleton className="h-14 w-14 rounded-full" />
+      <View className="min-w-0 flex-1">
+        <Skeleton className="my-1 h-4 w-24" />
+        <Skeleton className="my-[3px] h-3.5 w-40" />
+        <Skeleton className="my-0.5 h-3 w-20" />
+      </View>
+      <Skeleton className="h-8 w-[68px] rounded-full" />
+    </View>
+
+    <View className="mb-3 flex-row gap-2">
+      {Array.from({ length: 3 }, (_, index) => (
+        <View
+          key={index}
+          className="flex-1 items-center rounded-2xl border border-gray-200 bg-white py-4 shadow-sm">
+          <Skeleton className="h-8 w-8 rounded-lg" />
+          <Skeleton className="mb-1 mt-3 h-5 w-8" />
+          <Skeleton className="my-0.5 h-3 w-12" />
+        </View>
+      ))}
+    </View>
+  </SkeletonGroup>
+);
 
 export default function MyPageScreen() {
   const router = useRouter();
@@ -82,9 +111,7 @@ export default function MyPageScreen() {
   if (me.isPending || stats.isPending) {
     return (
       <View className="flex-1 bg-page px-4 pt-2">
-        <View className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-          <Text className="text-sm text-gray-500">마이페이지 정보를 불러오는 중...</Text>
-        </View>
+        <ProfileSkeleton />
       </View>
     );
   }
@@ -149,11 +176,11 @@ export default function MyPageScreen() {
         onPress={handleDeleteAccount}
         disabled={deleting}
         accessibilityRole="button"
-        className="mt-6 self-center px-3 py-2"
+        accessibilityState={{ disabled: deleting, busy: deleting }}
+        className="mt-6 h-8 flex-row items-center gap-1.5 self-center px-3"
         style={{ opacity: deleting ? 0.5 : 1 }}>
-        <Text className="text-xs text-gray-400 underline">
-          {deleting ? '탈퇴 처리 중...' : '회원 탈퇴'}
-        </Text>
+        {deleting ? <Spinner /> : null}
+        <Text className="text-xs text-gray-400 underline">회원 탈퇴</Text>
       </Pressable>
     </ScrollView>
   );
